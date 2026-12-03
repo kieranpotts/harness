@@ -1,5 +1,7 @@
 # Pi [![CI check pipeline status][ci-badge]][ci-workflow]
 
+<!-- Agents MUST read `./AGENTS.md`. This document is primarily for humans. -->
+
 **My extensions for the [Pi coding agent][pi].**
 
 These extensions are for using Pi for at-keyboard AI-assisted software development. See also my [Genie][genie] project, which wraps Pi with hardened infrastructure — a sandboxed container, a model routing proxy, and a gated MCP server — for secure away-from-keyboard agentic loop workflows.
