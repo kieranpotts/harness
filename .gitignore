@@ -10,4 +10,8 @@
 # software stacks here: https://github.com/github/gitignore
 #
 
-node_modules
+# Package-managed dependencies.
+node_modules/*
+
+# Temporary files.
+tmp/*
