@@ -80,11 +80,14 @@ there is no build step.
 - **`make check`** — Run the linter, then the type-check, then the tests. CI
   runs the same checks, and this is the command to run before committing.
 
-- **`shellcheck run/install run/lint run/fix run/test run/check run/inc/**/*.sh`** —
-  Lint the shell scripts.
+- **`shellcheck run/install run/lint run/fix run/format run/test run/check run/inc/**/*.sh`**
+  — Lint the shell scripts.
 
 The `lint`, `fix`, `typecheck`, `test`, and `check` scripts are also exposed as
 `npm run` aliases.
+
+- **`make format`** — Format the Markdown files, in place. To format only some
+  files, run `./run/format <file>...` directly.
 
 ## Rules
 
@@ -97,12 +100,13 @@ The `lint`, `fix`, `typecheck`, `test`, and `check` scripts are also exposed as
   type stripping require it.
 
 - MUST register a new extension in the `available_extensions` array in
-  `run/install` and add a matching description arm to `list_available_extensions`
-  in `run/inc/fn/extensions.sh`, or the installer will not offer it.
+  `run/install` and add a matching description arm to
+  `list_available_extensions` in `run/inc/fn/extensions.sh`, or the installer
+  will not offer it.
 
-- MUST keep tests under `test/extensions/<name>/`, mirroring the `src/extensions/`
-  layout, and never inside `src/`, because `run/install` copies each extension
-  directory verbatim and would otherwise ship them.
+- MUST keep tests under `test/extensions/<name>/`, mirroring the
+  `src/extensions/` layout, and never inside `src/`, because `run/install`
+  copies each extension directory verbatim and would otherwise ship them.
 
 - MUST run `make check` and get a clean pass before committing. CI runs the same
   checks on every push and pull request. `check` now includes `typecheck`, so
