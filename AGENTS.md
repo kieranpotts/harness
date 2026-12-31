@@ -45,8 +45,8 @@ there is no build step.
   `src/extensions/` — the installer copies an extension directory wholesale,
   so seeds kept there would ship into `~/.pi/agent/extensions/` as dead weight.
 
-- **`run/`** — Dev scripts: `install`, `lint`, `fix`, `typecheck`, `test`,
-  and `check`.
+- **`run/`** — Dev scripts: `install`, `lint`, `fix`, `format`, `typecheck`,
+  `test`, and `check`.
 
 - **`tsconfig.json`** — TypeScript config for the `noEmit` type-check (NodeNext,
   strict, `.ts` import extensions allowed). Not a build config.
@@ -60,6 +60,23 @@ there is no build step.
   script aliases.
 
 - **`.github/workflows/`** — CI workflows.
+
+- **`docs/development/`** — Developer documentation.
+
+- **`docs/decisions/`** — Architecture decision records (ADRs).
+
+## Documentation
+
+- Each extension has a `README.md` in its own directory. It is the user
+  documentation, and it MUST be updated when the extension's behavior changes.
+
+- [**ADRs**](./docs/decisions/README.md) record why the extensions are designed
+  as they are. Read the relevant ones before you change the design of an
+  extension or the installer. Merged ADRs are immutable. To change a decision,
+  write a new ADR.
+
+- Use [**committing**](./docs/development/committing.md) for the commit message
+  format, and [**testing**](./docs/development/testing.md) for the checks.
 
 ## Tools
 
@@ -80,14 +97,14 @@ there is no build step.
 - **`make check`** — Run the linter, then the type-check, then the tests. CI
   runs the same checks, and this is the command to run before committing.
 
-- **`shellcheck run/install run/lint run/fix run/format run/test run/check run/inc/**/*.sh`**
+- **`shellcheck run/install run/lint run/fix run/format run/test run/check run/typecheck run/inc/**/*.sh`**
   — Lint the shell scripts.
-
-The `lint`, `fix`, `typecheck`, `test`, and `check` scripts are also exposed as
-`npm run` aliases.
 
 - **`make format`** — Format the Markdown files, in place. To format only some
   files, run `./run/format <file>...` directly.
+
+The `lint`, `fix`, `typecheck`, `test`, and `check` scripts are also exposed as
+`npm run` aliases.
 
 ## Rules
 
@@ -108,9 +125,12 @@ The `lint`, `fix`, `typecheck`, `test`, and `check` scripts are also exposed as
   `src/extensions/` layout, and never inside `src/`, because `run/install`
   copies each extension directory verbatim and would otherwise ship them.
 
-- MUST run `make check` and get a clean pass before committing. CI runs the same
-  checks on every push and pull request. `check` now includes `typecheck`, so
-  the build must type-check as well as lint and test.
+- MUST NOT import from one extension into another. Each is installed on its own.
+  Where two need the same code, duplicate it and add a test that the copies
+  match.
+
+- MUST run `make format` and `make check`, and get a clean pass, before
+  committing. CI runs `check` on every push and pull request.
 
 - SHOULD avoid `as never` / `as any` at the `registerTool` and event-handler
   seams. Where Pi's types expect a TypeBox `TSchema` but a plain JSON Schema is
@@ -127,8 +147,12 @@ The `lint`, `fix`, `typecheck`, `test`, and `check` scripts are also exposed as
 - SHOULD keep pure, testable logic in helper modules (eg. `messages.ts`) so it
   can be unit-tested without faking the `ExtensionAPI`.
 
-- SHOULD write documentation prose as one line per paragraph, with no hard
-  wrapping, and let the editor soft-wrap.
+- MUST hard-wrap Markdown at 80 columns, except for tables and long URLs.
+  `make format` does this.
+
+- The root [`README`](./README.md) is for _users_ of the extensions. Material
+  for developers and maintainers MUST NOT be included there. It belongs in
+  [`docs/development/`](./docs/development/README.md).
 
 - Agents SHOULD use `tmp/` at the repository root as their scratchpad. Create
   the directory as needed. Git ignores its contents.
@@ -140,5 +164,8 @@ the relevant standards as-and-when required for the task at hand.
 
 - [**TS-9: Version Control**](https://kieranpotts.com/standards/009/AGENTS.md)
 - [**TS-26: Technical Writing Style Guide**](https://kieranpotts.com/standards/026/AGENTS.md)
+- [**TS-27: Markdown**](https://kieranpotts.com/standards/027/AGENTS.md)
+- [**TS-32: Bash**](https://kieranpotts.com/standards/032/AGENTS.md)
 - [**TS-36: ECMAScript (JavaScript/TypeScript)**](https://kieranpotts.com/standards/036/AGENTS.md)
 - [**TS-60: GitHub Actions**](https://kieranpotts.com/standards/060/AGENTS.md)
+- [**TS-62: Make**](https://kieranpotts.com/standards/062/AGENTS.md)

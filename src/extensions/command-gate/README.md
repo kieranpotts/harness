@@ -59,7 +59,7 @@ runs, they reach the program verbatim and cannot expand, glob, or substitute.
 
 Read-only inspection tools, hardwired and not removable:
 
-```
+```plaintext
 ls  cat  head  tail  grep  find  wc  file  pwd  echo
 which  stat  diff  tree  sort  uniq  cut  basename  dirname
 ```

@@ -9,7 +9,7 @@ This extension makes the identity a file you pick from a list. `/role` shows
 every role it can find, and the one you choose replaces Pi's system prompt for
 the rest of the session — swappable mid-conversation, with no restart.
 
-```
+```plaintext
 /role
 ┌ Pick a role: ─────────────────────┐
 │ — none — (Pi's default prompt)    │

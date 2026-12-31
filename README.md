@@ -2,7 +2,7 @@
 
 <!-- Agents MUST read `./AGENTS.md`. This document is primarily for humans. -->
 
-**My extensions for the [Pi coding agent][pi].**
+**Custom extensions for the [Pi coding agent][pi].**
 
 These extensions are for using Pi for at-keyboard AI-assisted software
 development. See also my [Genie][genie] project, which wraps Pi with hardened
@@ -18,8 +18,8 @@ server — for secure away-from-keyboard agentic loop workflows.
 
 ## ☑️ Requirements
 
-The only requirement is the [Pi coding agent][pi], installed locally and in your
-`PATH`:
+The only requirement is the [Pi coding agent][pi], installed locally
+and in your `PATH`.
 
 ```sh
 npm install -g @earendil-works/pi-coding-agent

@@ -1,5 +1,8 @@
 #
-# Task runners for this project's development lifecycle.
+# Task runner for this project's development lifecycle. Each target wraps a
+# same-named script in `run/`.
+#
+# See: docs > development > tools.
 #
 
 .PHONY: install lint fix typecheck test check format help

@@ -36,3 +36,7 @@ max_line_length = unset
 
 # No whitespace on the end of lines.
 trim_trailing_whitespace = true
+
+# Makefile overrides.
+[Makefile]
+indent_style = tab
