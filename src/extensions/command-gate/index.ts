@@ -1,5 +1,5 @@
 /**
- * Command gate: a locked-down replacement for Pi's built-in `bash`.
+ * Locked-down replacement for Pi's built-in `bash`, which never invokes a shell.
  *
  * Pi ships seven built-in tools — `read`, `bash`, `edit`, `write`, `grep`,
  * `find`, `ls` — and `bash` is the one that subsumes all the others. Anything

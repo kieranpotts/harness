@@ -6,7 +6,7 @@ workflow.
 - [**Prerequisites**](./prerequisites.md) — Tooling needed for development and
   maintenance.
 
-- [**Extensions**](./extensions.md) — How extensions are laid out, registered,
+- [**Extensions**](./extensions.md) — How extensions are laid out, added,
   and installed.
 
 - [**Testing**](./testing.md) — Linting, type-checking, and testing, locally and

@@ -32,17 +32,27 @@ An extension MUST NOT import from another extension. Each one is installed on
 its own. See
 [ADR 0001](../decisions/0001-self-contained-extension-directories/README.md).
 
-## Registering an extension
+## Adding an extension
 
-A new extension must be registered in two places, or the installer won't offer
-it:
+The installer discovers extensions from disk. Every directory in
+`src/extensions/` that has an `index.ts` is available to install, and is
+included when `./run/install` is run without arguments. There is no list to add
+it to, so keep unfinished extensions off the default branch.
 
-- `run/install` — Add the name to the `available_extensions` array.
+Start `index.ts` with a doc comment. `./run/install --list` prints its first
+paragraph as the extension's description, so keep that to one short sentence,
+written for users. Leave a blank line before any implementation notes:
 
-- `run/inc/fn/extensions.sh` — Add a `case` branch giving its one-line
-  description.
+```ts
+/**
+ * Replaces the default "Working..." status with humorous messages.
+ *
+ * Notes for maintainers go here, and are not printed.
+ */
+```
 
-Also add it to the list in the root-level [`README`](../../README.md).
+Also add the extension to the list in the root-level
+[`README`](../../README.md).
 
 ## Trying out changes
 

@@ -36,8 +36,8 @@ repo_root="$(cd "${script_dir}/.." && pwd)"
 # Includes path.
 inc_path="${script_dir}/inc"
 
-# Where extension sources live in this repo, and where they install to. Each
-# extension must exist at `${src_dir}/<name>/index.ts`.
+# Where extension sources live in this repo, and where they install to. Every
+# directory matching `${src_dir}/<name>/index.ts` is an available extension.
 
 # Read by the sourced helpers in run/inc/fn/.
 # shellcheck disable=SC2034
@@ -46,16 +46,6 @@ src_dir="${repo_root}/src/extensions"
 # Read by the sourced helpers in run/inc/fn/.
 # shellcheck disable=SC2034
 pi_extensions_dir="${HOME}/.pi/agent/extensions"
-
-# Available extensions.
-# Read by the sourced helpers in run/inc/fn/.
-# shellcheck disable=SC2034
-available_extensions=(
-  "command-gate"
-  "pickling-penguins"
-  "tool-gate"
-  "role-switcher"
-)
 
 # Seed role definitions shipped by this repo, and where `role-switcher`
 # discovers user-level roles. Copied only when the target does not already
@@ -96,7 +86,7 @@ main() {
       exit 0
       ;;
     -l|--list)
-      list_available_extensions
+      list_extensions
       echo ""
       exit 0
       ;;

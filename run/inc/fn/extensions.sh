@@ -4,7 +4,6 @@
 # Helpers for discovering, backing up, and installing Pi extensions.
 #
 # These read the globals defined in `run/install`:
-#   available_extensions  - Names of installable extensions.
 #   src_dir               - Where extension sources live in this repo.
 #   pi_extensions_dir     - Where extensions are installed to.
 #   roles_src_dir         - Where `role-switcher`'s seed roles live in this repo.
@@ -38,50 +37,78 @@ check_prerequisites() {
   fi
 }
 
-# is_available_extension - Test whether a name is in `available_extensions`.
+# discover_extensions - Print the name of each available extension, one per line.
+#
+# An extension is any directory in `src_dir` that has an `index.ts` entry point.
+# Other directories are ignored. Names are printed in alphabetical order.
+#
+discover_extensions() {
+  local entry_point
+
+  for entry_point in "${src_dir}"/*/index.ts; do
+    # Guard against the glob staying literal when there are no matches.
+    [[ -f "${entry_point}" ]] || continue
+    basename "$(dirname "${entry_point}")"
+  done
+}
+
+# extension_exists - Test whether an extension with the given name exists.
+#
+# Compares against the discovered names, rather than testing for the path, so
+# that a name such as `../foo` is never accepted.
 #
 # Arguments:
 #   $1 - Extension name to test.
 #
 # Returns:
-#   0 if the name is available, 1 otherwise.
+#   0 if the extension exists, 1 otherwise.
 #
-is_available_extension() {
+extension_exists() {
   local name="$1"
   local ext
 
-  for ext in "${available_extensions[@]}"; do
+  while IFS= read -r ext; do
     [[ "${ext}" == "${name}" ]] && return 0
-  done
+  done < <(discover_extensions)
   return 1
 }
 
-# list_available_extensions - Print the available extensions and descriptions.
+# describe_extension - Print an extension's one-line description.
 #
-list_available_extensions() {
+# The description is the first paragraph of the doc comment (`/** ... */`) that
+# opens the extension's `index.ts`, joined into one line. Prints nothing if the
+# file does not start with a doc comment.
+#
+# Arguments:
+#   $1 - Extension name.
+#
+describe_extension() {
+  local ext_name="$1"
+
+  awk '
+    NR == 1 && !/^\/\*\*/ { exit }
+    {
+      is_last = /\*\//
+      sub(/\*\/.*$/, "")
+      sub(/^[[:space:]]*\/?\*+/, "")
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "")
+      if ($0 != "") summary = summary (summary == "" ? "" : " ") $0
+      if (is_last || ($0 == "" && summary != "")) exit
+    }
+    END { if (summary != "") print summary }
+  ' "${src_dir}/${ext_name}/index.ts"
+}
+
+# list_extensions - Print the available extensions and descriptions.
+#
+list_extensions() {
   printf '%b%bAvailable extensions:%b\n' "${BOLD}" "${BLUE}" "${RESET}"
 
   local ext desc
-  for ext in "${available_extensions[@]}"; do
-    case "${ext}" in
-      command-gate)
-        desc="Replaces the built-in \`bash\` with a no-shell runner: known-good programs run, everything else is confirmed or denied"
-        ;;
-      pickling-penguins)
-        desc="Replaces the \"Working...\" status with randomly composed nonsense"
-        ;;
-      tool-gate)
-        desc="Interactive confirmation gate on mutating tool calls and sensitive-file access, default-deny on timeout"
-        ;;
-      role-switcher)
-        desc="Swaps the system prompt for a named role (\`/role\`), discovered from ~/.pi/roles/ and .pi/roles/"
-        ;;
-      *)
-        desc=""
-        ;;
-    esac
-    printf '  %b%s%b - %s\n' "${GREEN}" "${ext}" "${RESET}" "${desc}"
-  done
+  while IFS= read -r ext; do
+    desc="$(describe_extension "${ext}")"
+    printf '  %b%s%b%s\n' "${GREEN}" "${ext}" "${RESET}" "${desc:+ - ${desc}}"
+  done < <(discover_extensions)
 }
 
 # backup_existing_extension - Back up an installed extension before overwriting.
@@ -140,7 +167,7 @@ install_extension() {
   fi
 }
 
-# install_all_extensions - Install every entry in `available_extensions`.
+# install_all_extensions - Install every available extension.
 #
 install_all_extensions() {
   print_info "Installing all extensions..."
@@ -149,13 +176,13 @@ install_all_extensions() {
   local fail_count=0
   local ext
 
-  for ext in "${available_extensions[@]}"; do
+  while IFS= read -r ext; do
     if install_extension "${ext}"; then
       success_count=$((success_count + 1))
     else
       fail_count=$((fail_count + 1))
     fi
-  done
+  done < <(discover_extensions)
 
   print_summary "${success_count}" "${fail_count}"
 }
@@ -173,9 +200,9 @@ install_named_extensions() {
   local ext_name
 
   for ext_name in "$@"; do
-    if ! is_available_extension "${ext_name}"; then
+    if ! extension_exists "${ext_name}"; then
       print_error "Unknown extension: ${ext_name}"
-      list_available_extensions
+      list_extensions
       fail_count=$((fail_count + 1))
       continue
     fi

@@ -116,10 +116,10 @@ The `lint`, `fix`, `typecheck`, `test`, and `check` scripts are also exposed as
   local helper modules with their explicit `.ts` extension – both Pi and Node's
   type stripping require it.
 
-- MUST register a new extension in the `available_extensions` array in
-  `run/install` and add a matching description arm to
-  `list_available_extensions` in `run/inc/fn/extensions.sh`, or the installer
-  will not offer it.
+- MUST open each extension's `index.ts` with a doc comment (`/** … */`) whose
+  first paragraph is a short, user-facing summary of the extension. The
+  installer discovers extensions from `src/extensions/`, and `--list` prints
+  this paragraph as the description. No other registration is needed.
 
 - MUST keep tests under `test/extensions/<name>/`, mirroring the
   `src/extensions/` layout, and never inside `src/`, because `run/install`
