@@ -97,8 +97,7 @@ Installing `role-switcher` also copies this repository's role definitions from
 seeds: a role you have already edited is left alone rather than overwritten.
 
 The same script can be used to update the installed extensions to the latest
-versions in this repository. If an extension is already installed, it is first
-backed-up to `~/.pi/agent/extensions/<name>.backup.<timestamp>/`.
+versions in this repository.
 
 Alternatively, you can manually install extensions simply by copying them over.
 There is no build step.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 #
-# Helpers for discovering, backing up, and installing Pi extensions.
+# Helpers for discovering and installing Pi extensions.
 #
 # These read the globals defined in `run/install`:
 #   src_dir               - Where extension sources live in this repo.
@@ -111,24 +111,6 @@ list_extensions() {
   done < <(discover_extensions)
 }
 
-# backup_existing_extension - Back up an installed extension before overwriting.
-#
-# Arguments:
-#   $1 - Extension name.
-#
-backup_existing_extension() {
-  local ext_name="$1"
-  local target_dir="${pi_extensions_dir}/${ext_name}"
-
-  if [[ -d "${target_dir}" ]]; then
-    local backup_dir
-    backup_dir="${target_dir}.backup.$(date +%Y%m%d_%H%M%S)"
-    print_warning "Existing extension found, backing up to $(basename "${backup_dir}")."
-    cp -R "${target_dir}" "${backup_dir}"
-    print_success "Backup created."
-  fi
-}
-
 # install_extension - Install a single extension from source.
 #
 # Copies the extension's source directory into the Pi extensions directory,
@@ -152,8 +134,6 @@ install_extension() {
     print_error "Extension entry point not found: ${source_file}"
     return 1
   fi
-
-  backup_existing_extension "${ext_name}"
 
   print_info "Installing ${ext_name}..."
   # Replace any previous install so files removed from source do not linger.
