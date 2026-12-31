@@ -22,7 +22,8 @@
   ],
 
   "[markdown]": {
-    /* Wrap documentation files at the viewport width. */
+    /* Wrap documentation files at the viewport width. Hard-wrapping
+    should be applied at 80 characters, except for tables and long URLs. */
     "editor.wordWrap": "on",
 
     /* Enable auto-formatting for Markdown files. */

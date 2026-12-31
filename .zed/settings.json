@@ -9,7 +9,9 @@
 
   "languages": {
 
-    /* Wrap documentation files at the viewport width. */
+    /* Wrap documentation files at the viewport width. Most Markdown lines
+    should be hard-wrapped at 80, anyway. Exceptions allowed for tables and
+    long URLs. */
     "Markdown": {
       "soft_wrap": "editor_width"
     }
