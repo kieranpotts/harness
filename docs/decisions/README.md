@@ -40,3 +40,4 @@ To revisit a past decision, write a new record. Do not edit an old one.
 
 ## Index
 
+- [0001 Extension installation](./0001-extension-installation/README.md)
