@@ -1,0 +1,65 @@
+#
+# Dependabot keeps third-party dependencies up to date by raising pull requests
+# against the repository's default branch.
+#
+# Dependabot does not understand every manifest in this repository. Notably, the
+# hook versions in `.pre-commit-config.yaml` are not tracked, and neither is the
+# `version` input given to the EditorConfig checker in the lint workflow. Both
+# MUST be bumped by hand.
+#
+# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+#
+
+version: 2
+
+updates:
+
+  # GitHub Actions used by the workflows in this repository. Third-party
+  # actions are pinned to a commit SHA, which Dependabot updates in place,
+  # rewriting the trailing version comment as it goes.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: maintenance
+    labels:
+      - MAINTENANCE
+    # Batch all action updates into a single pull request, to keep the
+    # review overhead proportionate to the risk.
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # The npm packages, which are all development dependencies.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: maintenance
+    labels:
+      - MAINTENANCE
+    ignore:
+      # neostandard supports only ESLint v9. See `eslint.config.js`.
+      - dependency-name: eslint
+        update-types:
+          - version-update:semver-major
+    groups:
+      # Pi is left out of the group, so that each bump gets its own pull
+      # request. `role-switcher` mirrors Pi's internals, so a new version needs
+      # a manual check. See `docs/decisions/0006-roles-as-prompt-files/`.
+      tooling:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "@earendil-works/pi-coding-agent"
