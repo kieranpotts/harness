@@ -1,4 +1,4 @@
-# Pi
+# Harness
 
 Personal and experimental extensions for the [Pi coding agent](https://pi.dev).
 Each extension uses Pi's TypeScript API to register tools, commands, or event

@@ -1,4 +1,4 @@
-# Pi [![CI check pipeline status][ci-badge]][ci-workflow]
+# Harness [![CI check pipeline status][ci-badge]][ci-workflow]
 
 <!-- Agents MUST read `./AGENTS.md`. This document is primarily for humans. -->
 
@@ -93,6 +93,6 @@ See the [contributing guidelines](./CONTRIBUTING.md).
 
 Copyright © 2020-present Kieran Potts, [MIT license](./LICENSE.txt)
 
-[ci-badge]: https://github.com/kieranpotts/pi/actions/workflows/check.yaml/badge.svg
-[ci-workflow]: https://github.com/kieranpotts/pi/actions/workflows/check.yaml
+[ci-badge]: https://github.com/kieranpotts/harness/actions/workflows/check.yaml/badge.svg
+[ci-workflow]: https://github.com/kieranpotts/harness/actions/workflows/check.yaml
 [pi]: https://pi.dev/
