@@ -136,6 +136,10 @@ to reapply those settings.
   model is told that the role has changed, but it can still see the old one. To
   give the model only one identity, select a role before your first message.
 
+- **The tool list can be one message behind.** If another extension turns on a
+  tool as you send a message, the role's prompt doesn't list that tool, or
+  include its rules, until your next message. The model can still use the tool.
+
 - **It needs a recent version of Pi.** The extension is tested with the version
   of Pi pinned in this repository's `package.json`. Older versions may ignore
   the role.
