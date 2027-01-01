@@ -65,10 +65,9 @@ package version. Then rerun `make check`.
 npm install --save-dev --save-exact @earendil-works/pi-coding-agent@"$(pi --version)"
 ```
 
-The `role-switcher` extension mirrors some of Pi's internals, so it also needs
-to be kept synchronized with the latest Pi release. Its tests compare its prompt
-with the output of Pi's own prompt builder, and fail if the two differ. See
-[ADR 0006](../decisions/0006/README.md).
+The `role-switcher` extension depends on the names of two sections in Pi's
+system prompt. Its tests use Pi's own prompt builder and a real Pi session, and
+fail if an upgrade breaks it. See [ADR 0010](../decisions/0010/README.md).
 
 The script skips the drift check when Pi isn't installed, such as in CI.
 

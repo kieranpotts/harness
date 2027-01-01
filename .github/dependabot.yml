@@ -54,8 +54,8 @@ updates:
           - version-update:semver-major
     groups:
       # Pi is left out of the group, so that each bump gets its own pull
-      # request. `role-switcher` mirrors Pi's internals, so a new version needs
-      # a manual check. See `docs/decisions/0006/`.
+      # request. `role-switcher` depends on the format of Pi's system prompt, so
+      # a new version needs a manual check. See `docs/decisions/0010/`.
       tooling:
         patterns:
           - "*"

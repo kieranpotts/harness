@@ -18,25 +18,24 @@ to design a solution in the same session.
 └───────────────────────────────────┘
 ```
 
-The extension fully replaces Pi's default system prompts. It constructs a new
-system prompt consisting of the following information — which mirrors how Pi's
-own prompt is constructed in `buildSystemPrompt`.
+The role replaces the opening of Pi's default system prompt, which tells the
+model that it is a coding assistant. Pi then adds the rest of its prompt as
+usual, including the following sections.
 
-Pi uses the replacement prompt verbatim. The extension strips the front-matter,
-starts with the role body, and rebuilds the following sections in order.
+| Section           | Contents                                                     |
+| ----------------- | ------------------------------------------------------------ |
+| `tools`           | Active tools for which Pi supplies descriptions.             |
+| `rules`           | Pi's rules, and those of each tool, with duplicates removed. |
+| `addendum`        | Additional instructions, eg. from `--append-system-prompt`.  |
+| `project_context` | Instructions from files such as `AGENTS.md`.                 |
+| `skills`          | Pi's skill descriptions, when `read` or `bash` is available. |
+| `model`           | The name of the current model.                               |
+| `cwd`             | The current directory.                                       |
+| Other sections    | Any added by other extensions, eg. the list of MCP servers.  |
 
-| Section           | Contents                                                         |
-| ----------------- | ---------------------------------------------------------------- |
-| `tools`           | Active tools for which Pi supplies descriptions.                 |
-| `rules`           | Pi's rules, and those of each tool, with duplicates removed.     |
-| `addendum`        | Additional instructions, eg. from `--append-system-prompt`.      |
-| `project_context` | Instructions from files such as `AGENTS.md`.                     |
-| `skills`          | Pi's skill descriptions, when `read` or `bash` is available.     |
-| `model`           | The name of the current model.                                   |
-| `cwd`             | The current directory, if supplied.                              |
-| Other sections    | Any added by extensions that run before this one. See **limits**. |
+A role also replaces a custom prompt from `SYSTEM.md`.
 
-The extension omits Pi;s own documentation references. If you want to reinstate
+The extension omits Pi's own documentation references. If you want to reinstate
 these to the system prompt, you can simply add them to your custom role
 definitions.
 
@@ -131,12 +130,12 @@ to reapply those settings.
 
 ## Limits
 
-- **It needs a matching version of Pi.** The extension mirrors the prompt format
-  of the version of Pi pinned in this repository's `package.json`. Other
-  versions may use a different format, or supply information that the extension
-  leaves out.
+- **Some models keep the original prompt when you switch mid-session.** Some
+  models accept system messages in the middle of a conversation. For those, Pi
+  leaves the original prompt in place and sends the new role as an update. The
+  model is told that the role has changed, but it can still see the old one. To
+  give the model only one identity, select a role before your first message.
 
-- **Sections from Pi's built-in extensions are missing.** Pi runs its built-in
-  extensions after this one, so a role's prompt leaves out the sections they
-  add: the list of MCP servers, and the list of tools that `codemode` scripts
-  can call. The tools themselves still work.
+- **It needs a recent version of Pi.** The extension is tested with the version
+  of Pi pinned in this repository's `package.json`. Older versions may ignore
+  the role.

@@ -4,13 +4,13 @@
  * Save the selected name in the session. Apply settings only on explicit
  * selection, but reread the prompt body on each turn so edits take effect
  * immediately. See `settings.ts` for the timing constraints and `prompt.ts`
- * for the project context that must survive the switch.
+ * for how the role is combined with the rest of Pi's prompt.
  */
 
 import type { ExtensionAPI, ExtensionCommandContext, ExtensionContext } from '@earendil-works/pi-coding-agent'
 import { homedir } from 'node:os'
 import { discoverRoles, NO_ROLE, readRole, roleDirs } from './roles.ts'
-import { composeRolePrompt } from './prompt.ts'
+import { applyRolePrompt } from './prompt.ts'
 import { parseRole, type RoleSettings } from './frontmatter.ts'
 import { applyRoleSettings } from './settings.ts'
 
@@ -150,11 +150,11 @@ export default function (pi: ExtensionAPI): void {
   })
 
   /*
-   * Read the active role on every turn. Returning `undefined` leaves Pi's base
-   * prompt in effect if no role is selected or available.
+   * Read the active role on every turn. Pi passes fresh options each time, so
+   * its base prompt applies if no role is selected or available.
    */
   pi.on('before_agent_start', async (event, ctx) => {
-    if (selected === undefined) return undefined
+    if (selected === undefined) return
 
     const roles = await discoverRoles(roleDirs(ctx.cwd, homedir()))
     const path = roles.get(selected)
@@ -171,11 +171,11 @@ export default function (pi: ExtensionAPI): void {
         missingWarned = true
         ctx.ui.notify(`Role "${selected}" is unavailable. Using Pi's default prompt.`, 'warning')
       }
-      return undefined
+      return
     }
 
     missingWarned = false
-    return { systemPrompt: composeRolePrompt(body, event.systemPromptOptions) }
+    applyRolePrompt(body, event)
   })
 }
 

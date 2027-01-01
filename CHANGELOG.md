@@ -21,9 +21,11 @@ points in that history. They carry no promise of stability or support.
   changes files, such as `write` or `edit`, or any tool whose path arguments
   name a sensitive file.
 
-- The `role-switcher` extension adds a `/role` command that replaces Pi's system
-  prompt mid-conversation. Roles are Markdown files, and can also set the model,
-  thinking level, and active tools.
+- The `role-switcher` extension adds a `/role` command that changes the role Pi
+  plays, at any point in a conversation. The role replaces the opening of Pi's
+  system prompt, and Pi adds the rest as usual, including your project's
+  instructions, skills, and MCP servers. Roles are Markdown files, and can also
+  set the model, thinking level, and active tools.
 
 - Seven roles come with `role-switcher`: `code-reviewer`, `computer-programmer`,
   `product-manager`, `software-architect`, `software-tester`, `technical-lead`,

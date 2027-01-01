@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { buildSystemPrompt, promptEvent } from './pi-prompt.ts'
 
 type Handler = (event: never, ctx: never) => Promise<unknown>
 
@@ -122,14 +123,16 @@ function context (options: {
   return { ctx: ctx as never, notes, offered }
 }
 
-/** Build each event after `beforeEach` assigns the working directory. */
-function turnEvent (options: Record<string, unknown> = {}): never {
-  return {
-    type: 'before_agent_start',
-    prompt: 'hi',
-    systemPrompt: 'PI-DEFAULT',
-    systemPromptOptions: { cwd, ...options },
-  } as never
+/** Pi's own prompt for the working directory that `beforeEach` assigns. */
+function defaultPrompt (): string {
+  return buildSystemPrompt({ cwd })
+}
+
+/** Run the hook as Pi does, and return the prompt that results. */
+async function runTurn (hooks: Map<string, Handler>, ctx: never, options: Record<string, unknown> = {}): Promise<string> {
+  const event = promptEvent({ cwd, ...options })
+  await hooks.get('before_agent_start')!(event as never, ctx)
+  return event.systemPrompt
 }
 
 /** Write a user-level role file. */
@@ -152,10 +155,10 @@ describe('role-switcher wiring', () => {
   })
 
   /* With no role selected, the handler must leave Pi's prompt untouched. */
-  it('returns undefined with no role selected, leaving Pi\'s prompt alone', async () => {
+  it('changes nothing with no role selected, leaving Pi\'s prompt alone', async () => {
     const { hooks } = await load()
     const { ctx } = context()
-    assert.equal(await hooks.get('before_agent_start')!(turnEvent(), ctx), undefined)
+    assert.equal(await runTurn(hooks, ctx), defaultPrompt())
   })
 })
 
@@ -168,8 +171,8 @@ describe('/role <name>', () => {
     await command.handler('code-reviewer', ctx)
     assert.match(notes.at(-1)!.message, /code-reviewer/)
 
-    const result = await hooks.get('before_agent_start')!(turnEvent(), ctx) as { systemPrompt: string }
-    assert.ok(result.systemPrompt.startsWith('You are a meticulous code reviewer.'))
+    const prompt = await runTurn(hooks, ctx)
+    assert.ok(prompt.startsWith('You are a meticulous code reviewer.'))
   })
 
   it('rejects an unknown name without changing the selection', async () => {
@@ -180,7 +183,7 @@ describe('/role <name>', () => {
     await command.handler('nonexistent', ctx)
     assert.equal(notes.at(-1)!.type, 'error')
     assert.match(notes.at(-1)!.message, /code-reviewer/, 'the error should list what is available')
-    assert.equal(await hooks.get('before_agent_start')!(turnEvent(), ctx), undefined)
+    assert.equal(await runTurn(hooks, ctx), defaultPrompt())
   })
 
   it('reports the searched paths when there are no roles at all', async () => {
@@ -201,7 +204,7 @@ describe('/role <name>', () => {
     await command.handler('code-reviewer', ctx)
     await command.handler('none', ctx)
 
-    assert.equal(await hooks.get('before_agent_start')!(turnEvent(), ctx), undefined)
+    assert.equal(await runTurn(hooks, ctx), defaultPrompt())
   })
 
   /* Clearing must work even after all role files have been deleted. */
@@ -246,8 +249,8 @@ describe('/role with no argument', () => {
 
     await command.handler('', ctx)
 
-    const result = await hooks.get('before_agent_start')!(turnEvent(), ctx) as { systemPrompt: string }
-    assert.ok(result.systemPrompt.startsWith('You are a software tester.'))
+    const prompt = await runTurn(hooks, ctx)
+    assert.ok(prompt.startsWith('You are a software tester.'))
   })
 
   /* Esc preserves the role. Choosing "none" clears it. */
@@ -259,8 +262,8 @@ describe('/role with no argument', () => {
     await command.handler('software-tester', ctx)
     await command.handler('', ctx)
 
-    const result = await hooks.get('before_agent_start')!(turnEvent(), ctx) as { systemPrompt: string }
-    assert.ok(result.systemPrompt.startsWith('TESTER'))
+    const prompt = await runTurn(hooks, ctx)
+    assert.ok(prompt.startsWith('TESTER'))
   })
 
   it('clears when the menu\'s none entry is chosen', async () => {
@@ -271,7 +274,7 @@ describe('/role with no argument', () => {
     await command.handler('software-tester', ctx)
     await command.handler('', ctx)
 
-    assert.equal(await hooks.get('before_agent_start')!(turnEvent(), ctx), undefined)
+    assert.equal(await runTurn(hooks, ctx), defaultPrompt())
   })
 
   it('directs the user to the named form when there is no interactive UI', async () => {
@@ -295,13 +298,13 @@ describe('applying a role each turn', () => {
     const { ctx } = context()
     await command.handler('code-reviewer', ctx)
 
-    const before = await hooks.get('before_agent_start')!(turnEvent(), ctx) as { systemPrompt: string }
-    assert.ok(before.systemPrompt.startsWith('FIRST-VERSION'))
+    const before = await runTurn(hooks, ctx)
+    assert.ok(before.startsWith('FIRST-VERSION'))
 
     await userRole('code-reviewer', 'SECOND-VERSION')
 
-    const after = await hooks.get('before_agent_start')!(turnEvent(), ctx) as { systemPrompt: string }
-    assert.ok(after.systemPrompt.startsWith('SECOND-VERSION'))
+    const after = await runTurn(hooks, ctx)
+    assert.ok(after.startsWith('SECOND-VERSION'))
   })
 
   it('lets a project role shadow a user role of the same name', async () => {
@@ -312,8 +315,8 @@ describe('applying a role each turn', () => {
 
     await command.handler('software-architect', ctx)
 
-    const result = await hooks.get('before_agent_start')!(turnEvent(), ctx) as { systemPrompt: string }
-    assert.ok(result.systemPrompt.startsWith('PROJECT-VERSION'))
+    const prompt = await runTurn(hooks, ctx)
+    assert.ok(prompt.startsWith('PROJECT-VERSION'))
   })
 
   it('composes the role with the project context Pi supplied', async () => {
@@ -322,10 +325,8 @@ describe('applying a role each turn', () => {
     const { ctx } = context()
     await command.handler('code-reviewer', ctx)
 
-    const event = turnEvent({ contextFiles: [{ path: 'AGENTS.md', content: 'PROJECT-CONVENTIONS' }] })
-
-    const result = await hooks.get('before_agent_start')!(event, ctx) as { systemPrompt: string }
-    assert.ok(result.systemPrompt.includes('PROJECT-CONVENTIONS'), 'AGENTS.md must survive the role swap')
+    const prompt = await runTurn(hooks, ctx, { contextFiles: [{ path: 'AGENTS.md', content: 'PROJECT-CONVENTIONS' }] })
+    assert.ok(prompt.includes('PROJECT-CONVENTIONS'), 'AGENTS.md must survive the role swap')
   })
 
   describe('when the role file goes missing', () => {
@@ -338,8 +339,8 @@ describe('applying a role each turn', () => {
 
       await rm(join(home, '.pi', 'roles', 'code-reviewer.md'))
 
-      assert.equal(await hooks.get('before_agent_start')!(turnEvent(), ctx), undefined)
-      assert.equal(await hooks.get('before_agent_start')!(turnEvent(), ctx), undefined)
+      assert.equal(await runTurn(hooks, ctx), defaultPrompt())
+      assert.equal(await runTurn(hooks, ctx), defaultPrompt())
 
       const warnings = notes.slice(notesBefore).filter((n) => n.type === 'warning')
       assert.equal(warnings.length, 1, 'a deleted file must not warn on every turn')
@@ -354,11 +355,11 @@ describe('applying a role each turn', () => {
       await command.handler('code-reviewer', ctx)
 
       await rm(join(home, '.pi', 'roles', 'code-reviewer.md'))
-      await hooks.get('before_agent_start')!(turnEvent(), ctx)
+      await runTurn(hooks, ctx)
 
       await userRole('code-reviewer', 'RESTORED')
-      const result = await hooks.get('before_agent_start')!(turnEvent(), ctx) as { systemPrompt: string }
-      assert.ok(result.systemPrompt.startsWith('RESTORED'))
+      const prompt = await runTurn(hooks, ctx)
+      assert.ok(prompt.startsWith('RESTORED'))
     })
 
     it('treats a file emptied to whitespace as unavailable', async () => {
@@ -367,7 +368,7 @@ describe('applying a role each turn', () => {
       const { ctx } = context()
       await command.handler('code-reviewer', ctx)
 
-      assert.equal(await hooks.get('before_agent_start')!(turnEvent(), ctx), undefined)
+      assert.equal(await runTurn(hooks, ctx), defaultPrompt())
     })
   })
 })
@@ -402,10 +403,10 @@ describe('role front-matter', () => {
     const { ctx } = context()
     await command.handler('code-reviewer', ctx)
 
-    const result = await hooks.get('before_agent_start')!(turnEvent(), ctx) as { systemPrompt: string }
-    assert.ok(result.systemPrompt.startsWith('You are a meticulous code reviewer.'))
-    assert.equal(result.systemPrompt.includes('claude-sonnet-5'), false)
-    assert.equal(result.systemPrompt.includes('provider'), false)
+    const prompt = await runTurn(hooks, ctx)
+    assert.ok(prompt.startsWith('You are a meticulous code reviewer.'))
+    assert.equal(prompt.includes('claude-sonnet-5'), false)
+    assert.equal(prompt.includes('provider'), false)
   })
 
   it('names what it changed in the confirmation', async () => {
@@ -431,8 +432,8 @@ describe('role front-matter', () => {
     assert.ok(notes.some((n) => n.type === 'warning' && /thinking/.test(n.message)))
 
     /* An invalid setting must leave the prompt usable. */
-    const result = await hooks.get('before_agent_start')!(turnEvent(), ctx) as { systemPrompt: string }
-    assert.ok(result.systemPrompt.startsWith('You are a reviewer.'))
+    const prompt = await runTurn(hooks, ctx)
+    assert.ok(prompt.startsWith('You are a reviewer.'))
   })
 
   it('applies nothing for a role with no front-matter', async () => {
@@ -456,8 +457,8 @@ describe('role front-matter', () => {
     await command.handler('code-reviewer', ctx)
     const afterSelect = applied.calls.length
 
-    await hooks.get('before_agent_start')!(turnEvent(), ctx)
-    await hooks.get('before_agent_start')!(turnEvent(), ctx)
+    await runTurn(hooks, ctx)
+    await runTurn(hooks, ctx)
 
     assert.equal(applied.calls.length, afterSelect, 'turns must not re-push settings')
   })
@@ -536,8 +537,8 @@ describe('session state', () => {
 
     await hooks.get('session_start')!({ type: 'session_start', reason: 'resume' } as never, ctx)
 
-    const result = await hooks.get('before_agent_start')!(turnEvent(), ctx) as { systemPrompt: string }
-    assert.ok(result.systemPrompt.startsWith('REVIEWER'), 'the LAST entry should win')
+    const prompt = await runTurn(hooks, ctx)
+    assert.ok(prompt.startsWith('REVIEWER'), 'the LAST entry should win')
   })
 
   it('honors a recorded clear rather than reviving an older role', async () => {
@@ -551,7 +552,7 @@ describe('session state', () => {
     })
 
     await hooks.get('session_start')!({ type: 'session_start', reason: 'resume' } as never, ctx)
-    assert.equal(await hooks.get('before_agent_start')!(turnEvent(), ctx), undefined)
+    assert.equal(await runTurn(hooks, ctx), defaultPrompt())
   })
 
   /* Switching sessions must discard the previous session's role. */
@@ -564,7 +565,7 @@ describe('session state', () => {
     const fresh = context({ sessionEntries: [] })
     await hooks.get('session_start')!({ type: 'session_start', reason: 'new' } as never, fresh.ctx)
 
-    assert.equal(await hooks.get('before_agent_start')!(turnEvent(), fresh.ctx), undefined)
+    assert.equal(await runTurn(hooks, fresh.ctx), defaultPrompt())
   })
 
   it('ignores unrelated and malformed session entries', async () => {
@@ -582,8 +583,8 @@ describe('session state', () => {
 
     await hooks.get('session_start')!({ type: 'session_start', reason: 'resume' } as never, ctx)
 
-    const result = await hooks.get('before_agent_start')!(turnEvent(), ctx) as { systemPrompt: string }
-    assert.ok(result.systemPrompt.startsWith('REVIEWER'), 'malformed entries should be skipped, not fatal')
+    const prompt = await runTurn(hooks, ctx)
+    assert.ok(prompt.startsWith('REVIEWER'), 'malformed entries should be skipped, not fatal')
   })
 
   it('survives a session manager that will not yield entries', async () => {
@@ -596,7 +597,7 @@ describe('session state', () => {
     } as never
 
     await hooks.get('session_start')!({ type: 'session_start', reason: 'startup' } as never, ctx)
-    assert.equal(await hooks.get('before_agent_start')!(turnEvent(), ctx), undefined)
+    assert.equal(await runTurn(hooks, ctx), defaultPrompt())
   })
 
   it('drops the in-memory role at shutdown', async () => {
@@ -607,6 +608,6 @@ describe('session state', () => {
 
     await hooks.get('session_shutdown')!({ type: 'session_shutdown' } as never, ctx)
 
-    assert.equal(await hooks.get('before_agent_start')!(turnEvent(), ctx), undefined)
+    assert.equal(await runTurn(hooks, ctx), defaultPrompt())
   })
 })
