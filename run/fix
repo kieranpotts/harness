@@ -3,10 +3,9 @@
 #
 # Auto-fix lint problems with ESLint, then report anything that remains.
 #
-# Usage: ./run/fix [eslint-args...]
+# Usage: make fix [ARGS="eslint-options"]
 #
-#   A thin wrapper around `./run/lint --fix`; extra arguments are forwarded
-#   to ESLint.
+#   Forward extra arguments to ESLint alongside `--fix`.
 #
 
 set -euo pipefail

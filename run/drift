@@ -4,13 +4,11 @@
 # Check that the installed version of Pi matches the version pinned in
 # `package.json`.
 #
-# The type-check and the tests run against the pinned version, but the
-# extensions run in the installed one. If the two differ, the other checks say
-# nothing reliable about whether the extensions work in the installed Pi.
+# Tests and type-checking use the pinned version. A mismatch means the
+# checks may miss incompatibilities with the version running the extensions.
+# Skip this check when Pi isn't installed, including in CI.
 #
-# Skipped, successfully, when Pi is not installed, as is the case in CI.
-#
-# Usage: ./run/drift
+# Usage: make drift
 #
 
 set -euo pipefail
@@ -21,8 +19,8 @@ repo_root="$(cd "${script_dir}/.." && pwd)"
 
 package="@earendil-works/pi-coding-agent"
 
-# Find the installed Pi. `npm run` puts `node_modules/.bin` at the front of the
-# PATH, and the `pi` in there is the pinned version, which always matches.
+# Ignore the project-local Pi binary that npm adds to PATH. Comparing it
+# with the pin would only check the dependency against itself.
 pi_bin=""
 while IFS= read -r candidate; do
   if [[ "${candidate}" != */node_modules/.bin/pi ]]; then

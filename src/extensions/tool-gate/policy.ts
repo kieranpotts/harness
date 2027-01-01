@@ -1,29 +1,16 @@
 /**
- * Gate policy: which tool calls require explicit user
- * confirmation, and how a confirmation outcome maps to allow/deny.
- *
- * All logic here is pure so the classification and the default-deny behaviour
- * can be unit-tested without the `ExtensionAPI` or a real confirmation dialog.
+ * Classify tool names and map confirmation outcomes to decisions without
+ * relying on Pi or an interactive UI.
  */
 
 /**
- * Tool names that mutate state, matched by suffix so the `mcp_` prefix from
- * an MCP filesystem client is covered (`mcp_write_file`, `mcp_edit_file`, …).
- * The bare forms (`write`, `edit`) are matched too, so a tool registered
- * without the prefix is still gated.
- *
- * This is one of two reasons a call requires confirmation — the other is
- * naming a sensitive file, checked separately in `sensitive-files.ts` and
- * combined with this in `index.ts`.
+ * Suffix matching covers built-in names such as `write` and prefixed names
+ * such as `mcp_write_file`.
  */
 const MUTATING_SUFFIXES = ['write', 'edit', 'write_file', 'edit_file', 'move_file', 'create_directory']
 
 /**
- * Whether a tool call is mutating, and therefore requires confirmation on
- * that basis alone. Read-only tools (`mcp_read_file`, `mcp_list_directory`,
- * `mcp_search_files`, …) are not, though they may still require confirmation
- * for a different reason — see `findSensitiveArgument` in
- * `sensitive-files.ts`. Pure.
+ * Check the tool name alone. The caller checks sensitive paths separately.
  */
 export function requiresConfirmation (toolName: string): boolean {
   const lower = toolName.toLowerCase()
@@ -31,10 +18,8 @@ export function requiresConfirmation (toolName: string): boolean {
 }
 
 /**
- * A human-readable description of what a call names, shown in the
- * confirmation dialog (after capping — see `describeForPrompt`). Covers the
- * MCP filesystem server's argument shapes, so a multi-file read or a move is
- * not shown as a bare tool name. Pure.
+ * Describe a single path, a move, or a list of paths for the dialog. Fall back
+ * to the tool name when the input has no recognized description.
  */
 export function describeCall (toolName: string, input: Record<string, unknown>): string {
   const path = typeof input.path === 'string' ? input.path : undefined
@@ -50,52 +35,28 @@ export function describeCall (toolName: string, input: Record<string, unknown>):
   return toolName
 }
 
-/**
- * How much of a description a confirmation dialog will show.
- *
- * Generous on purpose. The prompt is a control, not a label: an operator
- * approving a call they can only half see is not approving anything. Nothing
- * gated today comes near this — the mutating tools take a single `path` or a
- * `source`/`destination` pair — so the cap is a bound on whatever is gated
- * next, not a limit anything currently hits.
- */
+/** Maximum number of characters to display from the operation summary. */
 const PROMPT_DETAIL_MAX = 800
 
-/**
- * The same description, capped for display in a confirmation dialog. Pure.
- *
- * When it does cut, it says SO and says how much, rather than trailing an
- * ellipsis into silence. The operator needs to know they are being shown a
- * summary — a prompt that hides half of what it is confirming without
- * admitting it is worse than one that shows less honestly.
- */
+/** Tell the user how many characters the dialog omits from a long summary. */
 export function describeForPrompt (detail: string): string {
   if (detail.length <= PROMPT_DETAIL_MAX) return detail
   const hidden = detail.length - PROMPT_DETAIL_MAX
   return `${detail.slice(0, PROMPT_DETAIL_MAX)}\n\n[${hidden} more characters not shown]`
 }
 
-/**
- * The raw outcome of asking the user, including the no-UI / timeout cases.
- */
+/** Result of requesting approval, including when no UI is available. */
 export type ConfirmOutcome = 'approved' | 'rejected' | 'timeout' | 'no-ui'
 
-/** A gate decision: what happens to the call, and why. */
+/** Decision and confirmation outcome for a flagged call. */
 export interface GateDecision {
   outcome: 'allowed' | 'blocked'
   confirmation: ConfirmOutcome
-  /** Populated only when blocked; surfaced to the model. */
+  /** Explanation returned to the model for blocked calls. */
   reason?: string
 }
 
-/**
- * Map a confirmation outcome to a gate decision. Default-deny: anything other
- * than an explicit approval blocks the call. Pure.
- *
- * Only ever called for a call that was actually prompted for — a call
- * requiring neither confirmation reason is allowed before this point, which
- * is why its input type excludes anything but a real prompt outcome.
- */
+/** Allow a flagged call only if the user explicitly approves it. */
 export function decide (toolName: string, outcome: ConfirmOutcome): GateDecision {
   if (outcome === 'approved') {
     return { outcome: 'allowed', confirmation: 'approved' }

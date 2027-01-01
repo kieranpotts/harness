@@ -6,7 +6,7 @@
 # Installs Pi extensions from this repository's `src/extensions/` directory into
 # the Pi agent's extensions directory (`~/.pi/agent/extensions/`).
 #
-# Usage: ./run/install [extension-name...]
+# Usage: make install [ARGS="extension-name ..."]
 #
 #   (no args)           Install all available extensions.
 #   extension-name      Install one or more named extensions.
@@ -36,8 +36,7 @@ repo_root="$(cd "${script_dir}/.." && pwd)"
 # Includes path.
 inc_path="${script_dir}/inc"
 
-# Where extension sources live in this repo, and where they install to. Every
-# directory matching `${src_dir}/<name>/index.ts` is an available extension.
+# Each extension has an entry point at `${src_dir}/<name>/index.ts`.
 
 # Read by the sourced helpers in run/inc/fn/.
 # shellcheck disable=SC2034
@@ -47,9 +46,7 @@ src_dir="${repo_root}/src/extensions"
 # shellcheck disable=SC2034
 pi_extensions_dir="${HOME}/.pi/agent/extensions"
 
-# Seed role definitions shipped by this repo, and where `role-switcher`
-# discovers user-level roles. Copied only when the target does not already
-# exist, so a role the user has edited is never overwritten.
+# Install missing role definitions without overwriting local edits.
 
 # Read by the sourced helpers in run/inc/fn/.
 # shellcheck disable=SC2034
@@ -92,12 +89,10 @@ main() {
       ;;
   esac
 
-  # Verify prerequisites and ensure the target directory exists.
+  # Check for Pi and create the target directory if needed.
   check_prerequisites
 
-  # With no arguments, install everything; otherwise install the named ones.
-  # Role seeds accompany `role-switcher`, so they are only laid down when that
-  # extension is part of this run.
+  # Install role files only when the selection includes role-switcher.
   if [[ $# -eq 0 ]]; then
     install_all_extensions
     install_role_seeds

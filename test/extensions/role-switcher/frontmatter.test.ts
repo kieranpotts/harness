@@ -1,10 +1,6 @@
 /**
- * Splitting a role file into settings and prompt.
- *
- * Two properties matter more than the rest, and both are about what must NOT
- * happen: a frontmatter block must never survive into the prompt (it is
- * configuration, not instructions), and no input may throw, because these files
- * are hand-written and a YAML slip must not make a role unselectable.
+ * Check that a role remains usable after a YAML error and that delimited
+ * settings stay out of the prompt.
  */
 
 import { describe, it } from 'node:test'
@@ -19,7 +15,7 @@ describe('parseRole without frontmatter', () => {
     assert.deepEqual(problems, [])
   })
 
-  /* Every role predating frontmatter is this case, so it must stay exact. */
+  /* Roles without frontmatter must retain their original text. */
   it('preserves a multi-line body', () => {
     const text = 'You are a reviewer.\n\nWhat you review for:\n- Correctness\n'
     assert.equal(parseRole(text).body, text)
@@ -47,7 +43,7 @@ describe('parseRole with frontmatter', () => {
     })
   })
 
-  /* The property that matters most: configuration must not become instruction. */
+  /* Settings must stay out of the prompt. */
   it('keeps the block out of the prompt', () => {
     const { body } = parseRole(text)
     assert.equal(body, 'You are a reviewer.')
@@ -72,8 +68,7 @@ describe('parseRole with frontmatter', () => {
 })
 
 describe('parseRole validation', () => {
-  /* `modelRegistry.find` needs both halves, so half a pair is a mistake worth
-     naming rather than half-applying. */
+  /* The registry needs both a provider and a model ID. */
   it('rejects a model without a provider, and says so', () => {
     const { settings, problems } = parseRole('---\nmodel: claude-sonnet-5\n---\nBody.')
     assert.equal('model' in settings, false)
@@ -107,9 +102,7 @@ describe('parseRole validation', () => {
     }
   })
 
-  /* An empty list is a real configuration — a role that only discusses
-     requirements should not be able to edit files — and is deliberately
-     distinct from an absent key. */
+  /* An empty list explicitly disables all tools. */
   it('keeps an explicitly empty tools list as empty', () => {
     const { settings, problems } = parseRole('---\ntools: []\n---\nBody.')
     assert.deepEqual(settings.tools, [])
@@ -124,10 +117,7 @@ describe('parseRole validation', () => {
 })
 
 describe('parseRole on malformed input', () => {
-  /*
-   * The block is unusable, but it must still not reach the model, and the role
-   * must still be selectable. Both halves of that are asserted here.
-   */
+  /* Discard the malformed block and preserve the prompt body. */
   it('drops unparseable YAML, strips the block, and keeps the body', () => {
     const text = '---\nthis: [is: not: valid\n---\nYou are a reviewer.'
     const { settings, body, problems } = parseRole(text)
@@ -138,8 +128,7 @@ describe('parseRole on malformed input', () => {
     assert.match(problems[0]!, /not valid YAML/)
   })
 
-  /* An unterminated block has no body to find, so the file is left alone
-     rather than being silently emptied. */
+  /* Without a closing delimiter, the parser cannot identify the body. */
   it('leaves an unterminated block alone rather than discarding everything', () => {
     const { body } = parseRole('---\nprovider: anthropic\nYou are a reviewer.')
     assert.ok(body.includes('You are a reviewer.'))

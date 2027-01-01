@@ -1,11 +1,6 @@
 /**
- * Prompt composition for an active role.
- *
- * A role replaces Pi's entire system prompt, so these tests are mostly about
- * what SURVIVES that replacement: the project's `AGENTS.md`, the skills, the
- * tool list, the working directory. Losing any of them is silent in normal use
- * — the agent simply starts ignoring the project's conventions — which is
- * exactly why it is pinned here.
+ * Check that replacing Pi's prompt preserves project instructions, skills,
+ * tools, and the working directory.
  */
 
 import { describe, it } from 'node:test'
@@ -15,10 +10,10 @@ import { composeRolePrompt } from '../../../src/extensions/role-switcher/prompt.
 
 const ROLE = 'You are a meticulous code reviewer.'
 
-/** The minimum Pi always supplies: a cwd and nothing else. */
+/** The working directory is the only required option. */
 const bare: BuildSystemPromptOptions = { cwd: '/workspace' }
 
-/** A fuller set, as Pi would hand over in a real project. */
+/** Options for a project with tool descriptions and project instructions. */
 const full: BuildSystemPromptOptions = {
   cwd: '/workspace',
   selectedTools: ['read', 'bash', 'edit', 'write'],
@@ -40,7 +35,7 @@ describe('composeRolePrompt', () => {
     assert.ok(composeRolePrompt(`\n\n${ROLE}\n\n`, bare).startsWith(ROLE))
   })
 
-  /* The reason this module exists rather than the raw file being returned. */
+  /* A role must retain project context. */
   it('keeps the project context files a role would otherwise erase', () => {
     const prompt = composeRolePrompt(ROLE, full)
     assert.ok(prompt.includes('PROJECT-CONVENTIONS'))
@@ -57,8 +52,7 @@ describe('composeRolePrompt', () => {
     assert.ok(prompt.includes('Current working directory: C:/Users/k/project'))
   })
 
-  /* `cwd` is non-optional in the options type, but this runs on every turn: a
-     throw would take down the agent, not just spoil one prompt. */
+  /* Missing runtime data must not interrupt a turn. */
   it('omits the cwd line rather than throwing when there is no cwd', () => {
     const prompt = composeRolePrompt(ROLE, {} as BuildSystemPromptOptions)
     assert.equal(prompt.includes('Current working directory'), false)
@@ -85,8 +79,7 @@ describe('composeRolePrompt', () => {
       assert.equal(prompt.includes('- bash'), false)
     })
 
-    /* `--no-builtin-tools` leaves nothing to list, and the prompt must say so
-       rather than presenting an empty heading. */
+    /* Make an empty tool list explicit. */
     it('says "(none)" when no tool has a snippet', () => {
       const prompt = composeRolePrompt(ROLE, { cwd: '/w', selectedTools: [] })
       assert.ok(prompt.includes('Available tools:\n(none)'))
@@ -124,8 +117,7 @@ describe('composeRolePrompt', () => {
       assert.equal(prompt.includes('- \n'), false)
     })
 
-    /* Upstream de-duplicates, so a caller repeating a standing guideline does
-       not get it twice. */
+    /* Match Pi's handling of duplicate guidelines. */
     it('de-duplicates, keeping the first occurrence', () => {
       const prompt = composeRolePrompt(ROLE, {
         cwd: '/w',
@@ -150,8 +142,7 @@ describe('composeRolePrompt', () => {
       assert.ok(prompt.includes('dataviz'))
     })
 
-    /* Skills are read with the `read` tool, so without it they are unreachable
-       and Pi omits the section. Matching that keeps the prompt honest. */
+    /* Skills require the `read` tool. */
     it('omits them when read is not on offer', () => {
       const prompt = composeRolePrompt(ROLE, { cwd: '/w', selectedTools: ['bash'], skills })
       assert.equal(prompt.includes('dataviz'), false)

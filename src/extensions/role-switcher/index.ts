@@ -1,51 +1,10 @@
 /**
- * Swap Pi's system prompt for a named role, from a menu, mid-session.
+ * Switches Pi's system prompt mid-session with the /role command.
  *
- * Pi ships one identity — "an expert coding assistant" — and it is the wrong
- * one for most of the work around the code. Asking that assistant to specify
- * requirements gets you an implementation plan; asking it to review a change
- * gets you a rewrite of the change. This extension makes the identity a file
- * you pick from a list: `product-manager`, `software-architect`,
- * `code-reviewer`, and so on, each one a Markdown file in a roles directory.
- *
- * WHY AN EXTENSION AND NOT AN OLLAMA MODELFILE. A Modelfile `SYSTEM` block is
- * the obvious place to put a persona, and it does not work: Pi sends its own
- * system prompt with every request, which overrides whatever the Modelfile
- * declared. The persona has to be installed from inside Pi or not at all.
- * Modelfiles are left holding what they are actually good for — `FROM` and
- * `PARAMETER`, ie. tuning.
- *
- * HOW A ROLE IS APPLIED. `/role` records a name; `before_agent_start` reads
- * that role's file FRESH each turn and returns its body as `systemPrompt`,
- * which Pi applies verbatim. Reading fresh is what makes editing a role file
- * take effect on the next message with no re-selection and no restart — the
- * shortest possible loop for iterating on a persona.
- *
- * A ROLE MAY ALSO DECLARE HARNESS SETTINGS in a YAML frontmatter block — the
- * model, the thinking level, the active tools — which are applied ONCE, when
- * the role is selected, and never re-asserted. That asymmetry with the prompt
- * text is not an oversight: `before_agent_start` cannot carry these settings,
- * and pushing them imperatively from inside it breaks in two specific ways.
- * `settings.ts` documents both, along with the consequences the user chose:
- * settings are NOT restored when a role is cleared, and a manual `/model` after
- * selecting a role wins. Frontmatter therefore does not live-reload the way the
- * body does — edit it and re-select.
- *
- * AND WHAT "VERBATIM" COSTS. Pi assembles far more than an identity: the
- * project's `AGENTS.md`, the discovered skills, the tool list, the working
- * directory. All of it is part of the string this extension replaces, so all of
- * it would silently disappear for as long as a role were active. `prompt.ts`
- * rebuilds those sections around the role text, from the very options Pi used;
- * read its header before changing what a role prompt contains.
- *
- * STATE IS PER-SESSION AND SURVIVES A RESUME. The selection lives in this
- * closure and is also written to the session as a `role-selection` entry, so
- * resuming a session picks the role back up (`session_start`) instead of
- * silently reverting to Pi's default. Switching sessions clears it first, so a
- * role never leaks from one conversation into another.
- *
- * Discovery and prompt composition live in `roles.ts` and `prompt.ts`; this
- * entry point is the thin glue to the `ExtensionAPI`.
+ * Save the selected name in the session. Apply settings only on explicit
+ * selection, but reread the prompt body on each turn so edits take effect
+ * immediately. See `settings.ts` for the timing constraints and `prompt.ts`
+ * for the project context that must survive the switch.
  */
 
 import type { ExtensionAPI, ExtensionCommandContext, ExtensionContext } from '@earendil-works/pi-coding-agent'
@@ -55,15 +14,15 @@ import { composeRolePrompt } from './prompt.ts'
 import { parseRole, type RoleSettings } from './frontmatter.ts'
 import { applyRoleSettings } from './settings.ts'
 
-/** Session entry type recording a selection, so a resume can restore it. */
+/** Session entry type used to restore the selection on resume. */
 const SELECTION_ENTRY = 'role-selection'
 
-/** The menu's first entry, which clears the selection. Not a role name — the
- * dashes keep it from colliding with a file called `none.md`. */
+/** Distinguish the menu action from a file named `none.md`. */
 const NO_ROLE_LABEL = '— none — (Pi\'s default prompt)'
 
-/** What a `role-selection` entry carries. `null` is an explicit clear, which is
- * distinct from no entry at all (never chose a role this session). */
+/**
+ * An explicit clear stores `null`. A session with no selection has no entry.
+ */
 interface SelectionData {
   role: string | null
 }
@@ -72,25 +31,17 @@ export default function (pi: ExtensionAPI): void {
   /** The active role, or `undefined` for Pi's own prompt. */
   let selected: string | undefined
 
-  /** Whether the active role's file has already been reported missing. Stops
-   * one deleted file from warning on every turn, and re-arms if it returns. */
+  /** Warn once until the role file becomes available again. */
   let missingWarned = false
 
-  /** Record a selection, in memory and in the session. */
+  /** Save the selection in memory and in the session. */
   const select = (role: string | undefined): void => {
     selected = role
     missingWarned = false
     pi.appendEntry<SelectionData>(SELECTION_ENTRY, { role: role ?? null })
   }
 
-  /**
-   * Select a role and apply the harness settings its frontmatter declares.
-   *
-   * Settings are applied HERE — once, on an explicit selection — and never
-   * re-asserted per turn. See `settings.ts` for why that is the only workable
-   * place, and for the consequence: they are not restored when the role is
-   * cleared, and a later manual `/model` wins.
-   */
+  /** Apply frontmatter once so later manual changes take precedence. */
   const activate = async (
     name: string,
     path: string,
@@ -110,8 +61,7 @@ export default function (pi: ExtensionAPI): void {
     const summary = describeSettings(settings)
     ctx.ui.notify(`Role: ${name}${summary === '' ? '' : ` (${summary})`}`, 'info')
 
-    /* Reported after the confirmation, so the role is known to be active even
-       when part of what it asked for could not be done. */
+    /* Confirm the selection before reporting any settings that failed. */
     for (const problem of [...problems, ...applied]) {
       ctx.ui.notify(`Role "${name}": ${problem}`, 'warning')
     }
@@ -126,10 +76,11 @@ export default function (pi: ExtensionAPI): void {
    */
   pi.registerCommand('role', {
     description: 'Switch the system prompt to a named role',
-    /* Completions get no context, so the project directory has to come from
-       `process.cwd()` rather than `ctx.cwd`. The two agree for a normal launch;
-       if they ever diverged, the worst case is a missing suggestion for a name
-       the handler below would still accept. */
+    /*
+     * Completions have no session context. If the process and session
+     * directories differ, suggestions may differ from the roles the handler
+     * finds.
+     */
     getArgumentCompletions: async (prefix) => {
       const roles = await discoverRoles(roleDirs(process.cwd(), homedir()))
       return [...roles.keys(), NO_ROLE]
@@ -139,8 +90,7 @@ export default function (pi: ExtensionAPI): void {
     handler: async (args, ctx) => {
       const requested = args.trim()
 
-      /* Clearing needs no discovery, and must work even when every role file
-         has since been deleted — otherwise a stale selection is unclearable. */
+      /* Allow clearing a stale selection even if all role files are gone. */
       if (requested === NO_ROLE) {
         select(undefined)
         ctx.ui.notify('Role cleared. Using Pi\'s default prompt.', 'info')
@@ -172,7 +122,7 @@ export default function (pi: ExtensionAPI): void {
 
       const chosen = await ctx.ui.select('Pick a role:', [NO_ROLE_LABEL, ...roles.keys()])
 
-      /* Dismissed without choosing: leave the current role alone. */
+      /* Dismissing the menu preserves the selection. */
       if (chosen === undefined) return
 
       if (chosen === NO_ROLE_LABEL) {
@@ -187,28 +137,21 @@ export default function (pi: ExtensionAPI): void {
     },
   })
 
-  /* Re-establish state for the session now in play. Reset first: without that,
-     a role chosen in the session being switched away from would silently
-     remain active in the one being switched to. */
+  /* Restore only the incoming session's selection. */
   pi.on('session_start', async (_event, ctx) => {
     selected = lastSelection(ctx) ?? undefined
     missingWarned = false
   })
 
-  /* Drop in-memory state at shutdown. The session entry is the durable record;
-     this closure is not, and must not outlive the session it described. */
+  /* Discard local state. The session entry survives shutdown. */
   pi.on('session_shutdown', async () => {
     selected = undefined
     missingWarned = false
   })
 
   /*
-   * Apply the active role to this turn.
-   *
-   * Read fresh every time, so editing the file is enough to change behavior.
-   * Returning `undefined` is meaningful rather than inert: Pi resets to its
-   * base prompt whenever this handler declines to supply one, so "no role" and
-   * "role file vanished" both land the agent back on its own default.
+   * Read the active role on every turn. Returning `undefined` leaves Pi's base
+   * prompt in effect if no role is selected or available.
    */
   pi.on('before_agent_start', async (event, ctx) => {
     if (selected === undefined) return undefined
@@ -217,16 +160,12 @@ export default function (pi: ExtensionAPI): void {
     const path = roles.get(selected)
     const text = path !== undefined ? await readRole(path) : undefined
 
-    /* Only the BODY is the prompt: a frontmatter block must never reach the
-       model as instructions. Its settings were applied when the role was
-       selected and are not re-read here — see `settings.ts`. Any problems with
-       it were reported then, so this stays silent about them rather than
-       repeating itself on every turn. */
+    /* Use only the body. Selection already handled settings and warnings. */
     const body = text === undefined ? undefined : parseRole(text).body
 
-    /* Gone, or emptied. Keep the selection rather than clearing it: the file
-       may be mid-edit or briefly moved, and silently forgetting the user's
-       choice is worse than one warning and a default prompt for a turn. */
+    /*
+     * Keep the selection so a temporary file change does not clear the role.
+     */
     if (body === undefined || body.trim().length === 0) {
       if (!missingWarned) {
         missingWarned = true
@@ -241,12 +180,8 @@ export default function (pi: ExtensionAPI): void {
 }
 
 /**
- * A short summary of what a role's frontmatter changes, for the confirmation
- * message. Empty when the role declares nothing.
- *
- * Worth showing rather than applying silently: two of these settings persist
- * into `settings.json`, so a role quietly repointing the default model would be
- * a surprise the next time Pi starts.
+ * Summarize the requested settings. Separate warnings report failures. Model
+ * and thinking changes can affect future sessions.
  */
 function describeSettings (settings: RoleSettings): string {
   const parts: string[] = []
@@ -263,11 +198,8 @@ function describeSettings (settings: RoleSettings): string {
 }
 
 /**
- * The most recent selection recorded in this session, `null` if the last thing
- * the user did was clear it, or `undefined` if they never chose one.
- *
- * Defensive throughout: a session written by an older version of this
- * extension, or hand-edited, must not stop the session from starting.
+ * Find the latest valid selection. Return `null` for an explicit clear or
+ * `undefined` if no valid entry exists.
  */
 function lastSelection (ctx: ExtensionContext): string | null | undefined {
   let entries
@@ -285,7 +217,7 @@ function lastSelection (ctx: ExtensionContext): string | null | undefined {
     if (typeof role === 'string' && role.length > 0) return role
     if (role === null) return null
 
-    /* Malformed entry: ignore it and keep looking further back. */
+    /* Skip malformed entries from older or hand-edited sessions. */
   }
 
   return undefined

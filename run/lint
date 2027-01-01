@@ -4,9 +4,9 @@
 # Lint all JavaScript and TypeScript sources with ESLint, using the
 # neostandard configuration in `eslint.config.js`.
 #
-# Usage: ./run/lint [eslint-args...]
+# Usage: make lint [ARGS="eslint-options"]
 #
-#   Any extra arguments are forwarded to ESLint, e.g. `./run/lint --quiet`.
+#   Forward extra arguments to ESLint, eg. `make lint ARGS=--quiet`.
 #
 
 set -euo pipefail

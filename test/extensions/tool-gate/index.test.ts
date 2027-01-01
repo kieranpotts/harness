@@ -1,12 +1,6 @@
 /**
- * Wiring tests for the extension entry point.
- *
- * `policy.test.ts` and `sensitive-files.test.ts` assert the pure logic;
- * these assert that `tool_call` is wired to it correctly for a realistic set
- * of calls.
- *
- * The `ExtensionAPI` is stubbed rather than imported: the real one belongs to
- * a running harness, and the only surface this entry point uses is `pi.on`.
+ * Exercise the `tool_call` handler with a stub for `pi.on`. The policy and
+ * sensitive filename tests cover the individual rules.
  */
 
 import { describe, it } from 'node:test'
@@ -106,9 +100,7 @@ describe('tool-gate wiring', () => {
     assert.match(outcome.reason ?? '', /user rejected/)
   })
 
-  /* The extension: a call naming a sensitive file is not blocked outright —
-     unlike Genie's `secret-sentry` — it is routed through the same
-     confirmation as a mutating call, so a human decides. */
+  /* A sensitive filename requires approval even on a read. */
   it('prompts for a sensitive-file READ, not just a write', async () => {
     const handler = await loadExtension()
     const { ctx, shown } = approvingUI()

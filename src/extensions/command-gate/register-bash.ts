@@ -1,23 +1,8 @@
 /**
- * The gated `bash` replacement.
+ * Run one program per `bash` call after checking the command in `policy.ts`.
  *
- * Registering a tool named `bash` overrides Pi's built-in one (Pi resolves an
- * extension tool of the same name in preference, and warns in interactive mode
- * that it has done so). Every command is vetted through `policy.ts` before
- * anything runs; an unrecognised program is put to the operator, and only then
- * executed.
- *
- * NO SHELL IS EVER INVOKED. This is the load-bearing property, and it is why
- * this reimplements execution with `execFile` instead of delegating to the
- * built-in bash tool, which would otherwise have given us streaming output and
- * truncation for free. Handing a vetted string to a real shell would undo the
- * vetting: `$(…)` and `*` are allowed through as inert literals precisely
- * because nothing downstream expands them, and a shell would expand them. The
- * check and the executor have to agree about that, so they stay together.
- *
- * Confirmation defaults to DENY, matching `tool-gate`: a timeout, a
- * dismissed dialog, or a non-interactive session (print/RPC mode with no UI)
- * all block the command rather than waving it through.
+ * Use `execFile` with the shell disabled to preserve the arguments the policy
+ * checked. Delegating to Pi's built-in shell would expand literal arguments.
  */
 
 import type { ExtensionAPI, ExtensionContext } from '@earendil-works/pi-coding-agent'
@@ -26,27 +11,21 @@ import { basename } from 'node:path'
 import { describeForPrompt, vetCommand, type CommandPolicy } from './policy.ts'
 import { fail, ok, type BashResult } from './tool-result.ts'
 
-/** A command may run for at most this long before being killed. */
+/** Default timeout unless the caller supplies one. */
 const COMMAND_TIMEOUT_MS = 30_000
-/** Cap captured output so a runaway command cannot flood the model context. */
+/** Limit buffered output separately for stdout and stderr. */
 const MAX_BUFFER = 1024 * 1024
-/** How long the operator has to answer a confirmation before it defaults to deny. */
+/** Deny the command if the user does not respond in time. */
 const CONFIRM_TIMEOUT_MS = 60_000
 
-/** How the effective policy is derived for a given call. */
+/** Resolve the policy for the current session context. */
 export type PolicyResolver = (ctx: ExtensionContext) => CommandPolicy
 
 /**
- * Register the gated `bash` tool against `pi`.
+ * Register a replacement `bash` tool. Resolve the policy for each call so path
+ * checks follow changes to the session's working directory.
  *
- * The policy is resolved per call rather than captured once, so the working
- * directory tracks the session's — Pi's cwd can change mid-session, and a fence
- * resolving relative paths against a stale directory would be checking the
- * wrong thing.
- *
- * `renderCall` and `renderResult` are deliberately not supplied: Pi inherits
- * the built-in bash renderer per slot when an override omits them, so the
- * command and its output keep their normal appearance in the TUI.
+ * Omit `renderCall` and `renderResult` to inherit Pi's built-in renderers.
  */
 export function registerBashTool (pi: ExtensionAPI, resolvePolicy: PolicyResolver): void {
   pi.registerTool({
@@ -57,9 +36,8 @@ export function registerBashTool (pi: ExtensionAPI, resolvePolicy: PolicyResolve
       'No shell is invoked: pipes, redirection, substitution, globs, and command chaining are rejected, ' +
       'so run one program per call rather than combining them. ' +
       'Common read-only inspection tools run directly; anything else asks the user first, and may be declined.',
-    // A plain JSON Schema object, cast because Pi types `parameters` as TypeBox
-    // and this repo does not depend on TypeBox directly. Mirrors the built-in
-    // bash schema so the inherited renderer sees the arguments it expects.
+    // Pi types parameters as a TypeBox schema. Keep the cast local to the
+    // plain JSON Schema so the extension needs no direct TypeBox dependency.
     parameters: {
       type: 'object',
       properties: {
@@ -109,12 +87,8 @@ export function registerBashTool (pi: ExtensionAPI, resolvePolicy: PolicyResolve
 interface Approval { allowed: boolean, why: string }
 
 /**
- * Ask the operator to approve a command. Any outcome that is not an explicit
- * approval — including no interactive UI at all — denies.
- *
- * The title leads with the sensitive file when there is one. That is the fact
- * most likely to change the answer, and it can arrive on a command that looks
- * entirely routine otherwise (`cat` is allowlisted; the path is the problem).
+ * Require explicit approval. Highlight a sensitive filename in the title even
+ * when the program itself is also unlisted.
  */
 async function askUser (
   ctx: ExtensionContext,
@@ -137,15 +111,13 @@ async function askUser (
       ? { allowed: true, why: 'approved' }
       : { allowed: false, why: 'user rejected' }
   } catch {
-    // Dialog dismissed/aborted/timed out without an explicit answer.
+    // Treat an interrupted dialog as a timeout.
     return { allowed: false, why: 'confirmation timed out (default deny)' }
   }
 }
 
 /**
- * Spawn a vetted program with `execFile` — NOT a shell — so the already-checked
- * argument vector cannot be reinterpreted. Runs in `cwd`, with a timeout and a
- * bounded output buffer. Resolves to combined stdout+stderr.
+ * Run the checked arguments directly and return stdout followed by stderr.
  */
 function runProgram (
   program: string,
@@ -162,8 +134,7 @@ function runProgram (
       (err, stdout, stderr) => {
         const combined = `${stdout ?? ''}${stderr ?? ''}`
         if (err) {
-          // Surface the program's own output alongside the failure: a non-zero
-          // exit usually explains itself better than the Error does.
+          // Prefer the program's diagnostics to a generic execution error.
           reject(new Error(combined.trim() === '' ? err.message : combined))
           return
         }

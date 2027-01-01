@@ -62,10 +62,7 @@ describe('describeForPrompt — the display cap', () => {
     assert.equal(describeForPrompt(detail), detail)
   })
 
-  /* Everything the gate actually prompts for takes a single path or a
-     source/destination pair, so the cap should never fire in practice. If this
-     starts failing, a tool with a large argument has been gated and the cap is
-     doing real work — which is what it is there for. */
+  /* Typical paths should fit in the dialog without truncation. */
   it('leaves every currently gated shape uncapped', () => {
     for (const detail of [
       describeCall('mcp_write_file', { path: '/workspace/' + 'a/'.repeat(60) + 'x.ts' }),
@@ -83,9 +80,7 @@ describe('describeForPrompt — the display cap', () => {
     assert.equal(out.startsWith('mcp_write_file: xxx'), true)
   })
 
-  /* An ellipsis reads like formatting. A prompt that hides half of what it is
-     confirming has to admit it, and say how much — the prompt is the
-     control, so an operator must know when they are seeing a summary. */
+  /* Show how much of the operation the user cannot see. */
   it('says how much it withheld', () => {
     const detail = 'mcp_write_file: ' + 'x'.repeat(5000)
     const out = describeForPrompt(detail)

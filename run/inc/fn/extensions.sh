@@ -3,17 +3,11 @@
 #
 # Helpers for discovering and installing Pi extensions.
 #
-# These read the globals defined in `run/install`:
-#   src_dir               - Where extension sources live in this repo.
-#   pi_extensions_dir     - Where extensions are installed to.
-#   roles_src_dir         - Where `role-switcher`'s seed roles live in this repo.
-#   pi_roles_dir          - Where roles are discovered from, per user.
-#
-
-# Globals above are assigned in `run/install` and sourced before this file.
+# `run/install` defines the source and destination directories for extensions
+# and roles before sourcing these helpers.
 # shellcheck disable=SC2154
 
-# check_prerequisites - Verify Pi is available and ensure the target dir exists.
+# check_prerequisites - Check for Pi and prepare the target directory.
 #
 # Warns (but does not fail) when the `pi` binary is not on PATH. Extensions
 # may be staged before Pi itself is installed. Creates the extensions
@@ -54,8 +48,7 @@ discover_extensions() {
 
 # extension_exists - Test whether an extension with the given name exists.
 #
-# Compares against the discovered names, rather than testing for the path, so
-# that a name such as `../foo` is never accepted.
+# Match discovered names so a relative path such as `../foo` is rejected.
 #
 # Arguments:
 #   $1 - Extension name to test.
@@ -113,9 +106,8 @@ list_extensions() {
 
 # install_extension - Install a single extension from source.
 #
-# Copies the extension's source directory into the Pi extensions directory,
-# preserving the `<name>/index.ts` layout so directory-form (multi-file)
-# extensions are auto-discovered by Pi.
+# Copy the entire directory so Pi can discover `<name>/index.ts` and load
+# its helper modules.
 #
 # Arguments:
 #   $1 - Extension name. Source must exist at
@@ -197,16 +189,10 @@ install_named_extensions() {
   print_summary "${success_count}" "${fail_count}"
 }
 
-# install_role_seeds - Copy this repo's role definitions to the user's roles dir.
+# install_role_seeds - Copy missing roles to the user's roles directory.
 #
-# `role-switcher` discovers roles as `<name>.md` files in `~/.pi/roles/`, so the
-# personas this repo ships have to land there to be selectable. They are seeds,
-# not managed files: an existing role of the same name is LEFT ALONE rather than
-# replaced, because these files are meant to be edited and an installer that
-# overwrote them would discard the user's own wording on every run. Deleting one
-# and re-running is the way to get the original back.
-#
-# Reads the globals `roles_src_dir` and `pi_roles_dir` from `run/install`.
+# Preserve existing files so reinstalling never discards local edits. To
+# restore a bundled role, move the existing file aside and rerun the installer.
 #
 install_role_seeds() {
   if [[ ! -d "${roles_src_dir}" ]]; then

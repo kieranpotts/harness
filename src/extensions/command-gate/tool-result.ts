@@ -1,11 +1,7 @@
 /**
- * Tool-result shapes for the gated `bash` replacement.
- *
- * Results must match the shape Pi's built-in `bash` returns, because an
- * override inherits the built-in's renderer and that renderer reads these
- * fields. `details` is `BashToolDetails | undefined`; we return `undefined`,
- * since the truncation and full-output metadata it carries only apply to the
- * built-in's streaming execution path, which a denial never reaches.
+ * Build results for Pi's inherited `bash` renderer. This runner buffers output
+ * and omits the optional `details` metadata that Pi supplies for truncated
+ * output.
  */
 
 import type { BashToolDetails } from '@earendil-works/pi-coding-agent'
@@ -17,7 +13,7 @@ export interface BashResult {
   details?: BashToolDetails
 }
 
-/** A denied/errored tool result carrying a message back to the model. */
+/** Report a denial or execution failure to the model. */
 export function fail (message: string): BashResult {
   return { content: [{ type: 'text', text: message }], isError: true }
 }

@@ -1,23 +1,17 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/Vivswan/github-settings-as-code/v3/lib/settings.schema.json
 
 #
-# GitHub repository configuration-as-code, applied to GitHub by the
-# "Apply GitHub Settings as Code" workflow.
-#
-# Explicit ownership of this file MUST be defined in `CODEOWNERS`. Otherwise,
-# anyone who can push changes to this file to the default branch have admin
-# control over the repository's settings (the apply-settings workflow runs
-# under an admin-scoped token). Users don't need admin privileges themselves
-# to trigger this workflow. The solution is to lock down who can commit/approve
-# changes to this file on the main trunk.
+# The "Apply GitHub Settings as Code" workflow uses an admin token to
+# apply these settings. Anyone who can change this file on the default
+# branch can affect repository settings. You MUST define an owner in
+# `CODEOWNERS`. Restrict who can approve and merge changes.
 #
 # https://github.com/Vivswan/github-settings-as-code
 #
 
 repository:
 
-  # The name of the repository. ⚠️ Changing this will rename the repository,
-  # and thereby change its URL.
+  # Renaming the repository also changes its URL.
   name: pi
 
   # A short description of the repository that will show up in the GitHub UI.
@@ -63,7 +57,7 @@ repository:
   enable_automated_security_fixes: false
 
   # Enable vulnerability alerts?
-  # Required to be true in order to configure automated security fixes.
+  # Automated security fixes require vulnerability alerts.
   enable_vulnerability_alerts: true
 
   # Enable private vulnerability reporting?
@@ -72,7 +66,7 @@ repository:
   # Enable immutable releases?
   enable_immutable_releases: false
 
-  # Enable Git LFS? (Disabled because this is mysteriously breaking the pipeline.)
+  # Leave Git LFS unset until the workflow failure is understood.
   ##enable_git_lfs: false
 
   # Show the sponsor button on this repository?
@@ -81,10 +75,7 @@ repository:
   # Who can open issues: 'all' or 'collaborators_only'.
   issue_creation_policy: collaborators_only
 
-# Define labels for issues and PRs.
-# This is handled separately by the "Push Labels" / "Sync Labels" workflows,
-# which effectively allow labels to be defined once in a single repository and
-# from there synced with multiple other repositories.
+# The Sync Labels workflow copies labels from kieranpotts/.github.
 ##labels:
 ##  - name: 'Label Name'
 ##    color: FFFFFF
@@ -124,7 +115,7 @@ rulesets:
 # Per-user repository permissions.
 ##collaborators:
 
-# Term permissions (org only).
+# Team permissions (organizations only).
 ##teams:
 
 # Repository Actions secrets.
@@ -139,10 +130,10 @@ rulesets:
 # Codespaces development secrets.
 ##codespaces_secrets:
 
-# Copilot agents secrets.
+# Copilot agent secrets.
 ##agents_secrets:
 
-# Copilot agents variables.
+# Copilot agent variables.
 ##agents_variables:
 
 # Per-workflow enable/disable state.

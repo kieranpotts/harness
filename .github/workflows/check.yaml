@@ -10,8 +10,7 @@ on:
       - "**"
   pull_request:
 
-# Only the latest run for a given branch or pull request needs to finish;
-# cancel any earlier run still in progress.
+# Cancel earlier runs for the same branch or pull request.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -31,8 +30,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Node 22.18+ is required for the native TypeScript support the tests
-      # rely on. Pin to the current major to match local development.
+      # Tests use native TypeScript support, which requires Node.js 22.18+.
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

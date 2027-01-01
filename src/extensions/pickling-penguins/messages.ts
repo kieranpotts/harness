@@ -1,10 +1,6 @@
 /**
- * Message composition for the pickling-penguins extension.
- *
- * Each status message is built on-the-fly by pairing a random present
- * participle with a random noun, eg. "Pickling penguins...". With over 100
- * participles and nouns each, there are more than 10,000 possible
- * combinations, so repeats are rare. Both lists are sorted alphabetically.
+ * Pair a random participle with a random noun. Keep both lists in alphabetical
+ * order.
  */
 
 export const participles = [
@@ -44,7 +40,7 @@ export function randomItem<T> (list: readonly T[]): T {
   return list[Math.floor(Math.random() * list.length)]!
 }
 
-/** Compose a random status message from participle + noun. */
+/** Capitalize the first word and append an ellipsis. */
 export function randomMessage (): string {
   const phrase = `${randomItem(participles)} ${randomItem(nouns)}`
   return `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}...`

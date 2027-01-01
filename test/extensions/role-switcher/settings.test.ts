@@ -1,11 +1,6 @@
 /**
- * Applying a role's declared settings.
- *
- * The `pi` surface is stubbed: the real `setModel` writes through to
- * `settings.json` and mutates a live agent, which is exactly the behavior these
- * tests must not invoke. What is asserted here is the calling discipline around
- * it — the order, the validation, and the refusal to disable every tool over a
- * naming mismatch.
+ * Check the order and validation of settings with a stub. The real setters can
+ * change the running agent and write to `settings.json`.
  */
 
 import { describe, it } from 'node:test'
@@ -13,7 +8,7 @@ import assert from 'node:assert/strict'
 import { applyRoleSettings } from '../../../src/extensions/role-switcher/settings.ts'
 import type { RoleSettings } from '../../../src/extensions/role-switcher/frontmatter.ts'
 
-/** What a stub recorded, in the order it happened. */
+/** Calls recorded by the stub, in order. */
 interface Recorded {
   calls: string[]
   tools?: string[]
@@ -21,7 +16,7 @@ interface Recorded {
   model?: string
 }
 
-/** A `pi` stub over the four methods this module drives. */
+/** Stub the four Pi methods used to apply settings. */
 function host (options: {
   knownTools?: string[]
   modelFound?: boolean
@@ -66,7 +61,7 @@ function host (options: {
   return { pi: pi as never, ctx: ctx as never, recorded }
 }
 
-/** Apply settings against a stub, returning what happened. */
+/** Apply settings and return the recorded calls and warnings. */
 async function apply (settings: RoleSettings, options: Parameters<typeof host>[0] = {}) {
   const { pi, ctx, recorded } = host(options)
   const problems = await applyRoleSettings(settings, pi, ctx)
@@ -97,8 +92,7 @@ describe('applying a model', () => {
     assert.match(problems[0]!, /not in the registry/)
   })
 
-  /* Pi signals "no credentials for this provider" with `false` rather than a
-     throw, and that has to become a visible warning. */
+  /* Pi returns `false` when the provider lacks credentials. */
   it('reports a provider with no API key', async () => {
     const { problems } = await apply(
       { provider: 'anthropic', model: 'claude-sonnet-5' },
@@ -136,10 +130,8 @@ describe('applying a thinking level', () => {
 
 describe('ordering', () => {
   /*
-   * THE ORDER IS LOAD-BEARING. Pi's `setModel` re-applies the current thinking
-   * level clamped to the new model's capabilities, so a thinking level set
-   * before the model switch would be overwritten by it. Model must go first for
-   * the role's level to survive.
+   * Switching models can reset the thinking level. Apply the requested level
+   * last.
    */
   it('sets the model before the thinking level', async () => {
     const { recorded } = await apply({ provider: 'a', model: 'm', thinking: 'max' })
@@ -163,8 +155,7 @@ describe('applying tools', () => {
     assert.deepEqual(problems, [])
   })
 
-  /* `pi.setActiveTools` discards unrecognized names in silence, so the warning
-     has to come from here or not at all. */
+  /* Pi silently drops unknown names, so the extension must warn the user. */
   it('applies the names it recognizes and reports the rest', async () => {
     const { recorded, problems } = await apply({ tools: ['read', 'telepathy'] })
     assert.deepEqual(recorded.tools, ['read'])
@@ -173,10 +164,8 @@ describe('applying tools', () => {
   })
 
   /*
-   * The most important test in this file. A role written for Pi's built-ins,
-   * selected somewhere the tools are named `mcp_read_file`, must not resolve to
-   * an empty valid set and disable EVERY tool — that turns a naming mismatch
-   * into an agent that cannot read a file.
+   * A mismatch between built-in and MCP tool names must not disable every
+   * tool.
    */
   it('leaves the tool set alone when nothing in the list exists here', async () => {
     const { recorded, problems } = await apply(
@@ -188,8 +177,7 @@ describe('applying tools', () => {
     assert.match(problems[0]!, /none of these tools exist here/)
   })
 
-  /* Distinct from the case above: asking for nothing is deliberate, and must be
-     honored rather than treated as a mismatch. */
+  /* An explicit empty list deliberately disables all tools. */
   it('disables every tool for an explicitly empty list', async () => {
     const { recorded, problems } = await apply({ tools: [] })
     assert.deepEqual(recorded.tools, [])

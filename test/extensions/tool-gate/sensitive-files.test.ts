@@ -49,8 +49,7 @@ describe('pathArguments', () => {
     )
   })
 
-  /* `command` was tokenised when the agent had a `bash` tool. It has none now,
-     so the key is treated like any other unrecognised one. See TODO.md. */
+  /* Only `command-gate` inspects the `command` string passed to `bash`. */
   it('ignores a command argument, which no tool takes', () => {
     assert.deepEqual(pathArguments({ command: 'cat id_rsa' }), [])
   })
@@ -88,8 +87,7 @@ describe('findSensitiveArgument', () => {
   })
 
   it('does NOT fire on a search pattern that looks like a key file', () => {
-    // `search_files` takes `pattern`, which is not a path — blocking it would
-    // deny a legitimate search for key files by name.
+    // The search pattern describes filenames to find, not a file to open.
     assert.equal(findSensitiveArgument({ path: '/workspace', pattern: '*.key' }), undefined)
   })
 

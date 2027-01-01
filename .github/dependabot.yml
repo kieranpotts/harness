@@ -2,10 +2,8 @@
 # Dependabot keeps third-party dependencies up to date by raising pull requests
 # against the repository's default branch.
 #
-# Dependabot does not understand every manifest in this repository. Notably, the
-# hook versions in `.pre-commit-config.yaml` are not tracked, and neither is the
-# `version` input given to the EditorConfig checker in the lint workflow. Both
-# MUST be bumped by hand.
+# You MUST update pre-commit hook revisions and the EditorConfig checker's
+# `version` input manually. Dependabot doesn't track either here.
 #
 # https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
 #

@@ -3,15 +3,8 @@
 #
 # Banner, summary, and usage output for the installer.
 #
-# These read the globals defined in `run/install`:
-#   src_dir               - Where extension sources live in this repo.
-#   pi_extensions_dir     - Where extensions are installed to.
-#   repo_root             - Absolute path to the repository root.
-#
-# `discover_extensions` is defined in `run/inc/fn/extensions.sh`.
-#
-
-# Globals above are assigned in `run/install` and sourced before this file.
+# `run/install` defines `src_dir`, `pi_extensions_dir`, and `repo_root`.
+# `run/inc/fn/extensions.sh` provides `discover_extensions`.
 # shellcheck disable=SC2154
 
 # print_banner - Print a heavy-ruled banner box around a single-line label.
@@ -32,7 +25,7 @@ print_banner() {
   local rule
   rule=$(printf '━%.0s' $(seq 1 "${width}"))
 
-  # Pad the label line out to the inner width: 1 leading space + label + pad.
+  # Reserve one leading space and pad the rest of the line after the label.
   local pad=$(( width - 1 - ${#label} ))
   (( pad < 0 )) && pad=0
 
@@ -49,7 +42,7 @@ print_header() {
   echo ""
 }
 
-# print_summary - Print a summary of how many extensions installed or failed.
+# print_summary - Report successful and failed installations.
 #
 # Arguments:
 #   $1 - Count of successfully installed extensions.
@@ -68,20 +61,21 @@ print_summary() {
 # show_usage - Print usage information and the list of available extensions.
 #
 show_usage() {
-  echo "Usage: ./run/install [extension-name...]"
+  echo "Usage: make install [ARGS=...]"
   echo ""
   echo "Install Pi extensions to ~/.pi/agent/extensions/."
   echo ""
-  echo "Options:"
-  echo "  (no args)           Install all extensions."
+  echo "Values for ARGS:"
+  echo "  (omitted)           Install all extensions."
   echo "  extension-name      Install specific extension(s)."
   echo "  -h, --help          Show this help message."
   echo "  -l, --list          List available extensions."
   echo ""
   echo "Examples:"
-  echo "  ./run/install                              # Install all."
-  echo "  ./run/install pickling-penguins            # Install one."
-  echo "  ./run/install pickling-penguins other-ext  # Install multiple."
+  echo '  make install                                # Install all extensions.'
+  echo '  make install ARGS=pickling-penguins         # Install one extension.'
+  echo '  make install ARGS="command-gate tool-gate"  # Install both gates.'
+  echo '  make install ARGS=--list                    # List extensions.'
 }
 
 # post_install_instructions - Print next steps and documentation pointers.

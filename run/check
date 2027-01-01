@@ -1,13 +1,10 @@
 #!/usr/bin/env bash
 
 #
-# Run all checks: lint, then type-check, then tests, then Pi version drift, in
-# sequence.
+# Run linting, type-checking, tests, and the Pi version check in order.
+# Stop at the first failure. Use this script locally and in CI.
 #
-# Stops at the first failure (earlier checks short-circuit later ones), making
-# this the single command to run before committing or in CI.
-#
-# Usage: ./run/check
+# Usage: make check
 #
 
 set -euo pipefail

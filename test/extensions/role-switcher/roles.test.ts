@@ -1,10 +1,6 @@
 /**
- * Role discovery.
- *
- * Exercised against real temporary directories rather than a mocked `fs`: the
- * behavior under test IS filesystem behavior — a missing directory, a `.md`
- * that is really a directory, one name defined in two places — and a mock would
- * only assert that the mock behaves as assumed.
+ * Use temporary directories to exercise real filesystem behavior, including
+ * missing directories, duplicate names, and directories ending in `.md`.
  */
 
 import { describe, it, beforeEach, afterEach } from 'node:test'
@@ -45,8 +41,7 @@ describe('discoverRoles', () => {
     assert.equal(roles.get('code-reviewer'), join(userDir, 'code-reviewer.md'))
   })
 
-  /* No roles directory at all is the normal case for most projects, and must
-     not be an error — `/role` still has to run and report what it searched. */
+  /* Most projects have no roles directory. */
   it('yields nothing for a directory that does not exist', async () => {
     const roles = await discoverRoles([join(dir, 'absent')])
     assert.equal(roles.size, 0)
@@ -58,8 +53,7 @@ describe('discoverRoles', () => {
     assert.equal((await discoverRoles([userDir])).size, 0)
   })
 
-  /* A directory called `architect.md` would otherwise be discovered as a role
-     whose text can never be read. */
+  /* Ignore directories even when their names end in `.md`. */
   it('ignores a directory that happens to end in .md', async () => {
     await mkdir(join(userDir, 'architect.md'))
     assert.equal((await discoverRoles([userDir])).size, 0)
@@ -80,8 +74,7 @@ describe('discoverRoles', () => {
     assert.deepEqual([...(await discoverRoles([userDir, projectDir])).keys()], ['product-manager', 'technical-lead'])
   })
 
-  /* The menu is built from these keys, so their order must not depend on the
-     order the filesystem happened to return. */
+  /* Keep menu order independent of filesystem order. */
   it('sorts names, so the menu is stable rather than readdir-ordered', async () => {
     for (const name of ['technical-writer', 'code-reviewer', 'product-manager']) {
       await writeFile(join(userDir, `${name}.md`), 'x')
@@ -107,8 +100,7 @@ describe('readRole', () => {
     assert.equal(await readRole(path), 'You are a tester.\n\nLine two.\n')
   })
 
-  /* Deleted between discovery and the turn that wanted it. The caller falls
-     back to Pi's default prompt; it must not have to catch for that. */
+  /* A role file can disappear between discovery and use. */
   it('returns undefined for a file that is gone rather than throwing', async () => {
     assert.equal(await readRole(join(userDir, 'never-existed.md')), undefined)
   })

@@ -3,14 +3,12 @@
 #
 # Type-check all TypeScript sources with the TypeScript compiler.
 #
-# This is a CHECK, not a build: `tsc` runs with `noEmit` (see tsconfig.json), so
-# nothing is compiled or bundled. Pi and Node's type stripping still run the
-# `.ts` directly. This step validates the code against Pi's real types and our
-# own, catching errors ESLint cannot.
+# Check extension and test code against Pi's types. The `noEmit` option in
+# `tsconfig.json` keeps this step from generating JavaScript.
 #
-# Usage: ./run/typecheck [tsc-args...]
+# Usage: make typecheck [ARGS="tsc-options"]
 #
-#   Any extra arguments are forwarded to `tsc`, eg. `./run/typecheck --watch`.
+#   Pass options to `tsc`, eg. `make typecheck ARGS=--watch`.
 #
 
 set -euo pipefail

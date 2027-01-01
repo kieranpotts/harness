@@ -3,19 +3,17 @@
 <!-- Don't name this file README.md. GitHub will render it in place of the
 root-level README from the project landing page. -->
 
-PR and issue templates are automatically inherited from `kieranpotts/.github`.
+GitHub inherits issue and pull request templates from `kieranpotts/.github`.
+This repository defines its own settings in the following files.
 
-The following are configured per-repository.
-
-- [**CODEOWNERS**](./CODEOWNERS) — Reviewers automatically requested for pull
-  requests, by file path.
+- [**CODEOWNERS**](./CODEOWNERS) — Assigns reviewers by file path.
 
 - [**dependabot.yml**](./dependabot.yml) — Automated dependency updates. Must be
   named `dependabot.yml` — GitHub does not recognize the `.yaml` spelling used
   by the workflow files.
 
 - [**settings.yml**](./settings.yml) — Repository configuration, applied by the
-  `apply-gh-settings-as-code` workflow on push to the default branch.
+  `apply-gh-settings-as-code` workflow when the file changes on `latest/dev`.
 
 - [**workflows/**](./workflows/) — GitHub Actions workflows.
 

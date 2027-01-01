@@ -3,13 +3,12 @@
 #
 # Run the test suite with the Node.js built-in test runner.
 #
-# Tests live in `test/**/*.test.ts` and run directly through Node's native
-# TypeScript support, so there is no build step and no test dependencies.
+# Node runs `test/**/*.test.ts` directly, without a separate test framework.
 #
-# Usage: ./run/test [node-test-args...]
+# Usage: make test [ARGS="node-test-options"]
 #
-#   Any extra arguments are forwarded to `node --test`, eg. `./run/test
-#   --watch` or `./run/test --test-name-pattern=randomMessage`.
+#   Pass options to `node --test`, eg. `make test ARGS=--watch`
+#   or `make test ARGS=--test-name-pattern=randomMessage`.
 #
 
 set -euo pipefail

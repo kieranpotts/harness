@@ -13,7 +13,7 @@ print_info() {
   printf '%b%b[INFO]%b %s\n' "${BOLD}" "${BLUE}" "${RESET}" "$1"
 }
 
-# print_success - Print notification of a successful operation.
+# print_success - Report a successful operation.
 #
 # Arguments:
 #   $1 - Message to print.
@@ -33,8 +33,7 @@ print_warning() {
 
 # print_error - Notify the user of an error.
 #
-# Usage of this function should be followed by an exit command, with a non-zero
-# exit code to indicate failure.
+# The caller decides whether to continue or return a nonzero exit status.
 #
 # Arguments:
 #   $1 - Message to print.

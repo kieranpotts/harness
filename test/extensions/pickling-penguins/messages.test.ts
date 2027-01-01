@@ -56,7 +56,7 @@ describe('randomMessage', () => {
 
   it('pairs a real participle with a real noun', () => {
     for (let i = 0; i < 200; i++) {
-      const body = randomMessage().slice(0, -3) // drop trailing "..."
+      const body = randomMessage().slice(0, -3) // Remove the trailing ellipsis.
       const participle = participles.find((p) => body.toLowerCase().startsWith(p))
       assert.ok(participle, `no participle found in: ${body}`)
       const noun = body.slice(participle.length + 1)

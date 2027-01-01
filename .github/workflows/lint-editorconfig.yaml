@@ -31,9 +31,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # This action only downloads the `editorconfig-checker` binary and adds
-      # it to PATH — it does not run the checker. The `version` input MUST be
-      # an exact release tag of the checker itself.
+      # This step adds the checker to PATH. Run it separately below.
+      # The version MUST match an exact release tag of the checker.
       - name: Install EditorConfig checker
         uses: editorconfig-checker/action-editorconfig-checker@840e866d93b8e032123c23bac69dece044d4d84c # v2.2.0
         with:

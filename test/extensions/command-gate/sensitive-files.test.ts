@@ -35,7 +35,7 @@ describe('isSensitiveFile', () => {
   })
 
   it('does not match a directory that merely contains secrets', () => {
-    // Only the basename is inspected, so the directory is not the signal.
+    // Only the basename matters.
     assert.equal(isSensitiveFile('/home/dev/.ssh/config'), false)
   })
 })
@@ -58,17 +58,14 @@ describe('sensitiveToken', () => {
   })
 
   it('flags a pattern argument, accepting the false positive', () => {
-    // Documented trade: the cost is one prompt, and a search for key material
-    // is arguably worth surfacing regardless.
+    // A pattern can look like a path in a flat list of arguments.
     assert.equal(sensitiveToken(['find', '.', '-name', '*.pem']), '*.pem')
   })
 })
 
 describe('duplication with tool-gate', () => {
   it('keeps SENSITIVE_PATTERNS byte-identical to the tool-gate copy', () => {
-    // The two extensions install as self-contained directories and cannot share
-    // a module, so the list is duplicated by design. This test is the thing
-    // that makes a drift between them loud rather than silent.
+    // Independent installations need separate copies of the same patterns.
     const extract = (path: string): string => {
       const source = readFileSync(new URL(path, import.meta.url), 'utf8')
       const block = /const SENSITIVE_PATTERNS: RegExp\[\] = \[\n([\s\S]*?)\n\]/.exec(source)

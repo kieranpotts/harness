@@ -1,15 +1,8 @@
 /**
- * Wiring tests for the extension entry point.
+ * Exercise the `/role` command, prompt changes, and session restoration.
  *
- * `roles.test.ts` and `prompt.test.ts` cover discovery and composition; these
- * cover the parts only the entry point has: the `/role` command's branches, the
- * per-turn application of a selection, and the session state that has to
- * survive a resume without leaking across a switch.
- *
- * `HOME` IS REDIRECTED FOR EVERY TEST. The extension resolves user-level roles
- * through `os.homedir()`, which on POSIX honors `$HOME` — so without this the
- * suite would discover whatever roles the developer actually has in
- * `~/.pi/roles` and pass or fail according to their machine.
+ * Redirect `HOME` for each test so `os.homedir()` on POSIX points to the
+ * fixture and discovery never depends on the developer's roles.
  */
 
 import { describe, it, beforeEach, afterEach } from 'node:test'
@@ -26,7 +19,7 @@ interface CommandOptions {
   handler: (args: string, ctx: never) => Promise<void>
 }
 
-/** Harness settings the extension pushed, in the order it pushed them. */
+/** Settings applied by the extension, in order. */
 interface Applied {
   calls: string[]
   tools?: string[]
@@ -65,11 +58,7 @@ afterEach(async () => {
 })
 
 /**
- * Load the extension against a stub `ExtensionAPI`.
- *
- * The four settings methods are stubbed rather than exercised for real: Pi's
- * `setModel` and `setThinkingLevel` write through to `settings.json`, which a
- * test suite has no business doing to the machine running it.
+ * Stub the settings methods so tests never change the user's `settings.json`.
  */
 async function load (knownTools = ['read', 'bash', 'edit', 'write', 'grep', 'find', 'ls']): Promise<Harness> {
   const hooks = new Map<string, Handler>()
@@ -106,11 +95,7 @@ async function load (knownTools = ['read', 'bash', 'edit', 'write', 'grep', 'fin
 /** Notifications a context collected, newest last. */
 type Notes = Array<{ message: string, type?: string }>
 
-/**
- * A context. `select` stands in for the interactive menu: it is handed the
- * options and returns whichever the test wants chosen (or `undefined` for a
- * dismissed dialog).
- */
+/** Simulate a menu selection or return `undefined` to dismiss the menu. */
 function context (options: {
   select?: (title: string, choices: string[]) => Promise<string | undefined>
   sessionEntries?: unknown[]
@@ -137,12 +122,7 @@ function context (options: {
   return { ctx: ctx as never, notes, offered }
 }
 
-/**
- * A `before_agent_start` event carrying the minimum Pi always supplies.
- *
- * Built per call rather than once: `cwd` is assigned by `beforeEach`, so a
- * module-scope literal would capture `undefined`.
- */
+/** Build each event after `beforeEach` assigns the working directory. */
 function turnEvent (options: Record<string, unknown> = {}): never {
   return {
     type: 'before_agent_start',
@@ -171,13 +151,7 @@ describe('role-switcher wiring', () => {
     assert.ok(command.description)
   })
 
-  /*
-   * The most important assertion in the file. Pi treats ANY non-undefined
-   * return from `before_agent_start` as a replacement system prompt, so an
-   * extension with no role selected must return exactly `undefined` — not an
-   * empty object, not an empty string — or it silently blanks the agent's
-   * identity for every user who installs it and never runs `/role`.
-   */
+  /* With no role selected, the handler must leave Pi's prompt untouched. */
   it('returns undefined with no role selected, leaving Pi\'s prompt alone', async () => {
     const { hooks } = await load()
     const { ctx } = context()
@@ -230,8 +204,7 @@ describe('/role <name>', () => {
     assert.equal(await hooks.get('before_agent_start')!(turnEvent(), ctx), undefined)
   })
 
-  /* A stale selection must be clearable even after every role file is gone,
-     which is why clearing does not go through discovery first. */
+  /* Clearing must work even after all role files have been deleted. */
   it('clears even when no role files exist', async () => {
     const { command } = await load()
     const { ctx, notes } = context()
@@ -277,7 +250,7 @@ describe('/role with no argument', () => {
     assert.ok(result.systemPrompt.startsWith('You are a software tester.'))
   })
 
-  /* Escaping the dialog is not the same as choosing "none". */
+  /* Esc preserves the role. Choosing "none" clears it. */
   it('leaves the current role alone when the menu is dismissed', async () => {
     await userRole('software-tester', 'TESTER')
     const { hooks, command } = await load()
@@ -315,8 +288,7 @@ describe('/role with no argument', () => {
 })
 
 describe('applying a role each turn', () => {
-  /* The reason the file is read per turn rather than cached at selection: the
-     edit-and-resend loop is how a persona actually gets written. */
+  /* Body edits take effect on the next turn without another selection. */
   it('picks up an edit to the role file with no re-selection', async () => {
     await userRole('code-reviewer', 'FIRST-VERSION')
     const { hooks, command } = await load()
@@ -374,8 +346,7 @@ describe('applying a role each turn', () => {
       assert.match(warnings[0]!.message, /code-reviewer/)
     })
 
-    /* Keeping the selection is deliberate: a file may be mid-edit or briefly
-       moved, and forgetting the user's choice is worse than a default turn. */
+    /* A file may briefly disappear while the user edits it. */
     it('keeps the selection, so the role resumes if the file returns', async () => {
       await userRole('code-reviewer', 'REVIEWER')
       const { hooks, command } = await load()
@@ -459,7 +430,7 @@ describe('role frontmatter', () => {
 
     assert.ok(notes.some((n) => n.type === 'warning' && /thinking/.test(n.message)))
 
-    /* The persona still installs — a bad setting must not make a role unusable. */
+    /* An invalid setting must leave the prompt usable. */
     const result = await hooks.get('before_agent_start')!(turnEvent(), ctx) as { systemPrompt: string }
     assert.ok(result.systemPrompt.startsWith('You are a reviewer.'))
   })
@@ -475,9 +446,8 @@ describe('role frontmatter', () => {
   })
 
   /*
-   * Settings are pushed imperatively at SELECTION time. Re-asserting them per
-   * turn would fight a manual `/model` and, worse, would compose the prompt from
-   * a stale tool list — see `settings.ts`.
+   * Applying settings every turn would override manual changes and invalidate
+   * the tool list used to compose the prompt.
    */
   it('does not re-apply settings on every turn', async () => {
     await userRole('code-reviewer', withSettings)
@@ -492,11 +462,7 @@ describe('role frontmatter', () => {
     assert.equal(applied.calls.length, afterSelect, 'turns must not re-push settings')
   })
 
-  /*
-   * The documented consequence of applying without a snapshot: clearing a role
-   * drops the persona and LEAVES the settings. Asserted so the behavior is a
-   * decision on the record rather than something that quietly changes.
-   */
+  /* Clearing the role keeps the settings in effect. */
   it('leaves the settings in place when the role is cleared', async () => {
     await userRole('code-reviewer', withSettings)
     const { command, applied } = await load()
@@ -531,7 +497,7 @@ describe('role frontmatter', () => {
     assert.ok(notes.some((n) => n.type === 'warning' && /not in the registry/.test(n.message)))
   })
 
-  /* Editing frontmatter needs a re-select; editing the body does not. */
+  /* Only frontmatter edits require another selection. */
   it('picks up edited frontmatter on re-selection', async () => {
     await userRole('reviewer', '---\nthinking: low\n---\nBody.')
     const { command, applied } = await load()
@@ -588,8 +554,7 @@ describe('session state', () => {
     assert.equal(await hooks.get('before_agent_start')!(turnEvent(), ctx), undefined)
   })
 
-  /* Switching sessions re-fires `session_start`. Without a reset, the role from
-     the session being left would stay active in the one being entered. */
+  /* Switching sessions must discard the previous session's role. */
   it('does not leak a role into a session that never selected one', async () => {
     await userRole('code-reviewer', 'REVIEWER')
     const { hooks, command } = await load()

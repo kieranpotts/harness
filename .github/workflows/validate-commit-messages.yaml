@@ -26,7 +26,7 @@ jobs:
 
     steps:
 
-      # Checkout the repository and fetch its full log history.
+      # Fetch the full commit history for validation.
       # https://github.com/actions/checkout?tab=readme-ov-file#fetch-all-history-for-all-tags-and-branches
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
