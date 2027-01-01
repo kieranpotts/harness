@@ -1,13 +1,15 @@
 #
-# Task runner for this project's development lifecycle. Each target wraps a
-# same-named script in `run/`.
+# Run `make` to list targets. Development targets call the corresponding
+# scripts in `run/`. See docs/development/tools.md.
 #
-# See: docs > development > tools.
-#
+
+# Pass space-separated arguments without interpreting shell syntax or globs.
+export ARGS ?=
 
 .PHONY: install lint fix typecheck test drift check format help
 
 help:
+	@echo "Pass options or names with ARGS, eg. make install ARGS=--list"
 	@echo "Available targets:"
 	@echo "  install    - Install Pi extensions from src/extensions/ into ~/.pi/agent/extensions/"
 	@echo "  lint       - Lint all JavaScript and TypeScript sources with ESLint"
@@ -20,19 +22,19 @@ help:
 	@echo "  help       - Show this help message"
 
 install:
-	./run/install
+	@set -f; ./run/install $$ARGS
 
 lint:
-	./run/lint
+	@set -f; ./run/lint $$ARGS
 
 fix:
-	./run/fix
+	@set -f; ./run/fix $$ARGS
 
 typecheck:
-	./run/typecheck
+	@set -f; ./run/typecheck $$ARGS
 
 test:
-	./run/test
+	@set -f; ./run/test $$ARGS
 
 drift:
 	./run/drift
@@ -41,4 +43,4 @@ check:
 	./run/check
 
 format:
-	./run/format
+	@set -f; ./run/format $$ARGS
