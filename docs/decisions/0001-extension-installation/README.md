@@ -16,8 +16,8 @@ be a single `.ts` file, or a directory with an `index.ts` entry point.
 
 ## Decision
 
-We will author each extension as a directory, `src/extensions/<name>/`, with an
-`index.ts` entry point.
+The installer will work only with extensions formed from a directory,
+`src/extensions/<name>/`, with an `index.ts` entry point at its root.
 
 `run/install` will copy the whole directory verbatim to
 `~/.pi/agent/extensions/<name>/`. No build step is required.
@@ -28,7 +28,7 @@ Extensions will be automatically discovered by the installer from disk. Every
 directory in `src/extensions/` that has an `index.ts` will be made available to
 install, whether or not the extension is under development.
 
-Tests will be kept separately, in `test/extensions/<name>`, so they are not
+**Tests** will be kept separately, in `test/extensions/<name>`, so they are not
 installed with the source files.
 
 Extensions will be independent of each other. No extension will import another.
@@ -36,12 +36,14 @@ This means extensions can be added and removed individually.
 
 ## Consequences
 
-An extension can have as many modules as it needs. Installing one by hand is a
-single `cp -R` command.
+An extension can be composed of as many modules as it needs. Regardless of how
+an extension is constructed, all extensions are installed with a single `cp -R`
+command.
 
 Code that two extensions need will have to be duplicated. If two extensions
 share logic, that logic will have to be kept synchronized manually. Drift is a
-real risk, if two or more extensions cover similar ground.
+real risk, if two or more extensions cover similar ground. The solution is to
+keep similar logic bundled in a single extension.
 
 Installed copies will go stale if they are not explicitly updated to reflect
 the latest changes to the source files.
