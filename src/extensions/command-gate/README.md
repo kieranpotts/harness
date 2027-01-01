@@ -47,7 +47,8 @@ them resolves to a fenced directory or a path inside it.
 The extension asks for approval if either of the following conditions applies.
 
 - The program name isn't on the allow-list.
-  This includes `node`, `python`, `npm`, `pip`, `go`, and `cargo` by default.
+  By default, this includes `git`, `make`, `node`, `python`, `npm`, `pip`,
+  `go`, and `cargo`.
 
 - A token matches a sensitive filename such as `.env`, `id_rsa`, `*.pem`,
   `*.key`, `.netrc`, or `credentials`. Even an allowed program such as `cat`
@@ -68,7 +69,13 @@ ls  cat  head  tail  grep  find  wc  file  pwd  echo
 which  stat  diff  tree  sort  uniq  cut  basename  dirname
 ```
 
-Set `COMMAND_GATE_ALLOWLIST=` to extend the list of allowed commands.
+Set `COMMAND_GATE_ALLOWLIST` to extend the list of allowed commands. For
+example, to run `git` and `make` without prompting, run the following command
+before starting Pi.
+
+```sh
+export COMMAND_GATE_ALLOWLIST="git,make"
+```
 
 ## Configuration
 
@@ -77,14 +84,14 @@ with commas.
 
 | Variable                 | Default                   | Meaning                                                          |
 | ------------------------ | ------------------------- | ---------------------------------------------------------------- |
-| `COMMAND_GATE_ALLOWLIST` | `git,make`                | Additional program names that can run without approval.          |
+| `COMMAND_GATE_ALLOWLIST` | _(empty)_                 | Additional program names that can run without approval.          |
 | `COMMAND_GATE_FENCE`     | _(empty)_                 | Absolute directory paths to block.                               |
 | `COMMAND_GATE_CWD`       | Session working directory | Directory for running commands and resolving relative arguments. |
 
-Leaving the allow-list unset keeps the defaults. An empty value clears the
-additional programs. An empty fence keeps the default so a blank variable
-can't accidentally remove restrictions. Use `COMMAND_GATE_FENCE=none` to
-disable fencing explicitly.
+If the allow-list is unset or empty, only the fixed list of programs can run
+without approval. An empty fence keeps the default so a blank variable can't
+accidentally remove restrictions. Use `COMMAND_GATE_FENCE=none` to disable
+fencing explicitly.
 
 For example, to fence off three directories in your home directory, run the
 following command before starting Pi.

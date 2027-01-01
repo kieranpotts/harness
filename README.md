@@ -35,7 +35,7 @@ Follow each extension's link for usage instructions and limitations.
 - [`command-gate`](./src/extensions/command-gate/README.md) replaces `bash`
   with a runner that executes one program at a time. It rejects shell control
   operators and asks before running non-allow-listed programs, or commands that
-  name sensitive files. (The allow-list includes `git` and `make` by default.)
+  name sensitive files.
 
 - [`pickling-penguins`](./src/extensions/pickling-penguins/README.md) replaces
   Pi's "Working..." status with random messages such as "Pickling penguins...".

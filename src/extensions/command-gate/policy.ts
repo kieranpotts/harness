@@ -25,12 +25,6 @@ export const ALWAYS_ALLOWED: readonly string[] = [
   'which', 'stat', 'diff', 'tree', 'sort', 'uniq', 'cut', 'basename', 'dirname',
 ]
 
-/**
- * Default additions to the fixed list. Both programs can change files or run
- * other commands. Set `COMMAND_GATE_ALLOWLIST=` to require approval for both.
- */
-export const DEFAULT_EXTRA_ALLOWED: readonly string[] = ['git', 'make']
-
 /** No directories are fenced by default. */
 export const DEFAULT_FENCED_ROOTS: readonly string[] = []
 
@@ -48,7 +42,7 @@ export interface CommandPolicy {
 
 /** The default policy for a given working directory. */
 export function defaultPolicy (cwd: string): CommandPolicy {
-  return { allowlist: DEFAULT_EXTRA_ALLOWED, fencedRoots: DEFAULT_FENCED_ROOTS, cwd }
+  return { allowlist: [], fencedRoots: DEFAULT_FENCED_ROOTS, cwd }
 }
 
 /** Outcome of vetting a command. */
@@ -182,14 +176,12 @@ export function describeForPrompt (command: string): string {
 /**
  * Build a policy from comma-separated environment values.
  *
- * A blank allow-list removes the default additions. A blank fence retains the
- * default so an empty value can't accidentally remove restrictions. Use `none`
- * to clear the fence explicitly.
+ * An unset or blank allow-list adds no programs to the fixed list. A blank
+ * fence retains the default so an empty value can't accidentally remove
+ * restrictions. Use `none` to clear the fence explicitly.
  */
 export function buildPolicy (envAllowlist: string | undefined, envFence: string | undefined, cwd: string): CommandPolicy {
-  const allowlist: readonly string[] = envAllowlist === undefined
-    ? DEFAULT_EXTRA_ALLOWED
-    : envAllowlist.split(',').map((s) => s.trim()).filter(Boolean)
+  const allowlist = (envAllowlist ?? '').split(',').map((s) => s.trim()).filter(Boolean)
 
   let fencedRoots: readonly string[] = DEFAULT_FENCED_ROOTS
   if (envFence && envFence.trim() !== '') {

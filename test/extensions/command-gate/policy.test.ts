@@ -1,8 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  ALWAYS_ALLOWED,
-  DEFAULT_EXTRA_ALLOWED,
   buildPolicy,
   defaultPolicy,
   describeForPrompt,
@@ -145,15 +143,14 @@ describe('isAllowedProgram', () => {
   }
 
   for (const p of ['git', 'make']) {
-    it(`allows configurable default: ${p}`, () => {
-      assert.equal(isAllowedProgram(p, policy()), true)
+    it(`allows ${p} only when the user adds it to the allow-list`, () => {
+      assert.equal(isAllowedProgram(p, policy()), false)
+      assert.equal(isAllowedProgram(p, policy({ allowlist: [p] })), true)
     })
   }
 
-  it('keeps the hardwired set even when the allow-list is emptied', () => {
-    const bare = policy({ allowlist: [] })
-    assert.equal(isAllowedProgram('ls', bare), true)
-    assert.equal(isAllowedProgram('git', bare), false)
+  it('keeps the hardwired set when the user configures an allow-list', () => {
+    assert.equal(isAllowedProgram('ls', policy({ allowlist: ['git'] })), true)
   })
 
   for (const p of ['node', 'python', 'python3', 'npm', 'pip', 'go', 'cargo']) {
@@ -161,11 +158,6 @@ describe('isAllowedProgram', () => {
       assert.equal(isAllowedProgram(p, policy()), false)
     })
   }
-
-  it('has no overlap between the hardwired and configurable sets', () => {
-    const overlap = DEFAULT_EXTRA_ALLOWED.filter((p) => ALWAYS_ALLOWED.includes(p))
-    assert.deepEqual(overlap, [])
-  })
 })
 
 describe('vetCommand — deny', () => {
@@ -227,8 +219,8 @@ describe('vetCommand — allow', () => {
     assert.deepEqual(v.action === 'allow' ? v.args : [], ['-la', 'src'])
   })
 
-  it('allows git by default', () => {
-    assert.equal(vetCommand('git status', policy()).action, 'allow')
+  it('allows a program the user added to the allow-list', () => {
+    assert.equal(vetCommand('git status', policy({ allowlist: ['git'] })).action, 'allow')
   })
 
   it('passes argument-content characters through as literals', () => {
@@ -261,8 +253,9 @@ describe('vetCommand — confirm', () => {
     assert.deepEqual(v.action === 'confirm' ? v.args : [], ['-e', 'console.log(1)'])
   })
 
-  it('asks about a program dropped from the allow-list', () => {
-    assert.equal(vetCommand('git push', policy({ allowlist: [] })).action, 'confirm')
+  it('asks about git and make by default', () => {
+    assert.equal(vetCommand('git status', policy()).action, 'confirm')
+    assert.equal(vetCommand('make test', policy()).action, 'confirm')
   })
 
   it('asks about rm — deletion is not denied outright, but never silent', () => {
@@ -282,7 +275,7 @@ describe('vetCommand — confirm', () => {
   })
 
   it('asks about writing a sensitive file via an allow-listed program', () => {
-    assert.equal(vetCommand('git add .env', policy()).action, 'confirm')
+    assert.equal(vetCommand('git add .env', policy({ allowlist: ['git'] })).action, 'confirm')
   })
 
   it('gives both reasons when the program is unknown AND a secret is named', () => {
@@ -311,12 +304,12 @@ describe('vetCommand — confirm', () => {
 describe('buildPolicy', () => {
   it('uses the defaults when nothing is set', () => {
     const p = buildPolicy(undefined, undefined, CWD)
-    assert.deepEqual(p.allowlist, DEFAULT_EXTRA_ALLOWED)
+    assert.deepEqual(p.allowlist, [])
     assert.deepEqual(p.fencedRoots, [])
     assert.equal(p.cwd, CWD)
   })
 
-  it('replaces rather than extends the allow-list', () => {
+  it('sets the allow-list from the environment', () => {
     const p = buildPolicy('python3,jq', undefined, CWD)
     assert.deepEqual(p.allowlist, ['python3', 'jq'])
   })
@@ -325,8 +318,7 @@ describe('buildPolicy', () => {
     assert.deepEqual(buildPolicy(' a , , b ', undefined, CWD).allowlist, ['a', 'b'])
   })
 
-  it('clears the allow-list when the variable is present but empty', () => {
-    // A blank allow-list makes git and make require approval.
+  it('leaves the allow-list empty when the variable is present but empty', () => {
     assert.deepEqual(buildPolicy('', undefined, CWD).allowlist, [])
   })
 

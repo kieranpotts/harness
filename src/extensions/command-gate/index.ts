@@ -11,8 +11,7 @@ import { buildPolicy } from './policy.ts'
 import { registerBashTool } from './register-bash.ts'
 
 /**
- * Additional program names, separated by commas. An empty value clears the
- * defaults. An unset variable keeps `git` and `make`.
+ * Additional program names, separated by commas. None are added by default.
  */
 const ALLOWLIST_ENV = 'COMMAND_GATE_ALLOWLIST'
 /**
