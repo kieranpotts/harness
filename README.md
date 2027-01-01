@@ -38,12 +38,16 @@ Follow each extension's link for usage instructions and limitations.
   operators and asks before running non-allow-listed programs, or commands that
   name sensitive files.
 
+- [`web-search`](./src/extensions/web-search/README.md) gives models
+  `web_search` and `web_fetch` tools that search the web and fetch pages
+  through the local Ollama server's experimental web API.
+
 - [`pickling-penguins`](./src/extensions/pickling-penguins/README.md) replaces
   Pi's "Working..." status with random messages such as "Pickling penguins...".
 
 ## Installing and updating
 
-From the repository root, run `make install` to install all four extensions.
+From the repository root, run `make install` to install all five extensions.
 The installer requires Bash. To select individual extensions to install, or to
 pass other options, use `ARGS`.
 

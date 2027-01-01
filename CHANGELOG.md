@@ -35,6 +35,11 @@ points in that history. They carry no promise of stability or support.
   `general-assistant`, `product-manager`, `software-architect`,
   `software-tester`, `technical-lead`, and `technical-writer`.
 
+- The `web-search` extension registers `web_search` and `web_fetch` tools that
+  search the web and fetch pages through the local Ollama server's experimental
+  web API. It replaces the third-party `@ollama/pi-web-search` package, and
+  respects the standard `OLLAMA_HOST` environment variable.
+
 - The `pickling-penguins` extension replaces Pi's "Working..." status with
   random messages.
 
