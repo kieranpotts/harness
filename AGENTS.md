@@ -65,6 +65,8 @@ TypeScript source directly.
 
 - **`docs/development/`** — Developer documentation.
 
+- **`docs/ideas/`** — Product requirements documents (PRDs) for new ideas.
+
 - **`docs/decisions/`** — Architecture decision records (ADRs).
 
 ## Documentation
@@ -80,6 +82,11 @@ TypeScript source directly.
   existing extension or the installer. Merged ADRs MUST be treated as immutable,
   except for style edits and to change their status. To revisit a past decision,
   write a new ADR that supersedes the previous one.
+
+- [**PRDs**](./docs/ideas/README.md) describe what to build next, and why. They
+  MUST NOT contain code or technical designs, which belong in ADRs. Add each new
+  PRD to the index. A PRD MUST be treated as immutable once it is accepted or
+  rejected, except to change its status.
 
 - Read [**testing**](./docs/development/testing.md) for the checks.
 

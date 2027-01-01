@@ -10,6 +10,9 @@ For requirements, installation, and usage, see the [README](./README.md).
 - [**🛠️ Development tools and methods**](./docs/development/) — How to set up a
   local working environment, write and test extensions, and commit changes.
 
+- [**💡 Product ideas**](./docs/ideas/) — What to build next, and why, including
+  ideas that were rejected.
+
 - [**📜 Architecture decision records**](./docs/decisions/) — A history of key
   design decisions and the alternatives considered.
 
