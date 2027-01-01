@@ -2,7 +2,7 @@
 
 <!-- Agents MUST read `./AGENTS.md`. This document is primarily for humans. -->
 
-**Custom extensions for the [Pi coding agent][pi].**
+**Personal and experimental extensions for the [Pi coding agent][pi].**
 
 I use these extensions when I'm at the keyboard working with Pi. For unattended
 workflows, see [Genie][genie], which runs Pi in a sandboxed container with a
