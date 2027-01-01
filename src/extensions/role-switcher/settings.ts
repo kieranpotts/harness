@@ -1,8 +1,10 @@
 /**
- * Apply role settings when the user selects a role, before the next turn.
+ * Apply role settings when the user selects a role, or loads a skill that
+ * suggests one.
  *
- * Pi checks model credentials before `before_agent_start`. Changing models in
- * that hook would bypass the check. See `dist/core/agent-session.js`.
+ * Pi checks the current model's credentials before `before_agent_start`, and
+ * doesn't repeat the check after that hook. `setModel` checks the new model's
+ * credentials itself. See `dist/core/agent-session.js`.
  *
  * Model and thinking changes last for the session, and don't change the
  * defaults for new ones. Clearing a role leaves these settings in place. Report

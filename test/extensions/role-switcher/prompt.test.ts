@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { createSyntheticSourceInfo, type BuildSystemPromptOptions, type Skill } from '@earendil-works/pi-coding-agent'
-import { applyRolePrompt } from '../../../src/extensions/role-switcher/prompt.ts'
+import { applyRolePrompt, applyRoleToTranscript } from '../../../src/extensions/role-switcher/prompt.ts'
 import { buildSystemPrompt, buildSystemPromptSections, promptEvent } from './pi-prompt.ts'
 
 const ROLE = 'You are a meticulous code reviewer.'
@@ -95,5 +95,32 @@ describe('applyRolePrompt', () => {
     applyRolePrompt(ROLE, { systemPrompt: 'UNKNOWN-FORMAT', systemPromptOptions })
     assert.ok(buildSystemPrompt(systemPromptOptions).startsWith(ROLE))
     assert.deepEqual(systemPromptOptions.sections, {})
+  })
+})
+
+describe('applyRoleToTranscript', () => {
+  const user = { role: 'user', content: 'hi', timestamp: 0 }
+  const system = (sections: Record<string, string | null>): object => ({ role: 'system', content: '', sections, timestamp: 0 })
+  const apply = (messages: object[]): unknown => applyRoleToTranscript(`${ROLE}\n`, messages as never)
+
+  it('replaces the identity and the docs, and keeps everything else', () => {
+    assert.deepEqual(
+      apply([system({ preamble: 'PI', tools: 'TOOLS', docs: 'DOCS', cwd: '/w' }), user]),
+      [system({ preamble: ROLE, tools: 'TOOLS', cwd: '/w' }), user]
+    )
+  })
+
+  // Models that accept later system messages would otherwise see both roles.
+  it('removes earlier roles from later system messages', () => {
+    assert.deepEqual(
+      apply([system({ preamble: 'PI' }), user, system({ preamble: 'OLD', docs: null }), system({ preamble: 'OLD', cwd: '/x' })]),
+      [system({ preamble: ROLE }), user, system({ cwd: '/x' })]
+    )
+  })
+
+  it('does not modify the messages it is given', () => {
+    const messages = [system({ preamble: 'PI', docs: 'DOCS' })]
+    apply(messages)
+    assert.deepEqual(messages, [system({ preamble: 'PI', docs: 'DOCS' })])
   })
 })

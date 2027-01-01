@@ -10,6 +10,7 @@ to design a solution in the same session.
 │ — none — (Pi's default prompt)    │
 │ code-reviewer                     │
 │ computer-programmer               │
+│ general-assistant                 │
 │ product-manager                   │
 │ software-architect                │
 │ software-tester                   │
@@ -52,7 +53,7 @@ make install ARGS=role-switcher
 
 Use `/reload` in an existing Pi session.
 
-The installer copies the seven roles in `src/roles/` to `~/.pi/roles/`, but only
+The installer copies the eight roles in `src/roles/` to `~/.pi/roles/`, but only
 if that directory has no roles. If it has at least one, the installer leaves the
 directory as it is. To add or restore a bundled role later, copy its file from
 `src/roles/` yourself.
@@ -126,6 +127,37 @@ previous role for the new session. Resuming a prior session restore's the role's
 system prompts, but does not reapply front-matter rules (thus it will not change
 the model selection back to the role's default choice). Run `/role <name>` again
 to reapply those settings.
+
+## Roles for skills
+
+A [skill](https://pi.dev/docs/latest/skills) can suggest a role. Add a `role`
+key under `metadata` in the front-matter of its `SKILL.md`, with the name of the
+role.
+
+```markdown
+---
+name: audit
+description: Evaluate the architecture of a codebase.
+metadata:
+  role: code-reviewer
+---
+```
+
+The extension switches to that role when the skill is loaded, whether you enter
+`/skill:audit` or the model loads the skill itself. It works like
+`/role code-reviewer`, with the following differences.
+
+- If the role is already active, nothing changes. Your own choice of model and
+  thinking level is kept.
+
+- If there is no role with that name, you get a warning, and the current role
+  stays active.
+
+The role stays active after the skill has finished. Use `/role` to change it.
+
+The `role` key is optional. The Agent Skills specification allows any keys
+under `metadata`. Other agent harnesses will simply ignore it. See
+<https://agentskills.io/specification>.
 
 ## Limits
 

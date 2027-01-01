@@ -25,8 +25,9 @@ npm install -g @earendil-works/pi-coding-agent
 Follow each extension's link for usage instructions and limitations.
 
 - [`role-switcher`](./src/extensions/role-switcher/README.md) adds a `/role`
-  menu for switching system prompts. Choose from seven roles or write your own
-  in Markdown. Roles can also set the model and thinking level.
+  menu for switching system prompts. Choose from eight roles or write your own
+  in Markdown. Roles can also set the model and thinking level, and skills can
+  suggest a role to switch to.
 
 - [`tool-gate`](./src/extensions/tool-gate/README.md) prompts the user before
   making calls to dangerous built-in tools such as `write` and `edit`, or calls

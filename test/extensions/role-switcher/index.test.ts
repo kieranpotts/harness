@@ -72,6 +72,7 @@ async function load (): Promise<Harness> {
     on: (event: string, handler: Handler) => { hooks.set(event, handler) },
     registerCommand: (_name: string, options: CommandOptions) => { command = options },
     appendEntry: (customType: string, data: unknown) => { entries.push({ customType, data }) },
+    getCommands: () => [{ name: 'skill:audit', source: 'skill', sourceInfo: { path: skillPath() } }],
     setModel: async (model: { id: string }) => {
       applied.calls.push('setModel')
       applied.model = model.id
@@ -129,6 +130,22 @@ async function runTurn (hooks: Map<string, Handler>, ctx: never, options: Record
   return event.systemPrompt
 }
 
+/** The path of the one skill that the stub registers. */
+function skillPath (): string {
+  return join(dir, 'audit', 'SKILL.md')
+}
+
+/** Write that skill, and load it as `/skill:audit` does. */
+async function loadSkill (hooks: Map<string, Handler>, ctx: never, role: string): Promise<string> {
+  await mkdir(join(dir, 'audit'), { recursive: true })
+  await writeFile(skillPath(), `---\nname: audit\ndescription: Audit.\nmetadata:\n  role: ${role}\n---\nBody.`)
+  const prompt = `<skill name="audit" location="${skillPath()}">\nBody.\n</skill>`
+  const event = Object.assign(promptEvent({ cwd }), { messageType: 'user', prompt })
+  await hooks.get('before_agent_start')!(event as never, ctx)
+  await hooks.get('message_start')!({ message: { role: 'user', content: [{ type: 'text', text: prompt }] } } as never, ctx)
+  return event.systemPrompt
+}
+
 /** Write a user-level role file. */
 async function userRole (name: string, text: string): Promise<void> {
   await writeFile(join(home, '.pi', 'roles', `${name}.md`), text)
@@ -141,9 +158,16 @@ async function projectRole (name: string, text: string): Promise<void> {
 }
 
 describe('role-switcher wiring', () => {
-  it('registers the command and the three hooks it needs', async () => {
+  it('registers the command and the hooks it needs', async () => {
     const { hooks, command } = await load()
-    assert.deepEqual([...hooks.keys()].sort(), ['before_agent_start', 'session_shutdown', 'session_start'])
+    assert.deepEqual([...hooks.keys()].sort(), [
+      'before_agent_start',
+      'context_with_system',
+      'message_start',
+      'session_shutdown',
+      'session_start',
+      'turn_end',
+    ])
     assert.equal(typeof command.handler, 'function')
     assert.ok(command.description)
   })
@@ -486,6 +510,64 @@ describe('role front-matter', () => {
     await userRole('reviewer', '---\nthinking: max\n---\nBody.')
     await command.handler('reviewer', ctx)
     assert.equal(applied.thinking, 'max')
+  })
+})
+
+// `skill-session.test.ts` covers when each switch happens.
+describe('loading a skill that suggests a role', () => {
+  const role = '---\nprovider: anthropic\nmodel: claude-sonnet-5\nthinking: high\n---\nREVIEWER'
+
+  it('selects the role, and says which skill asked for it', async () => {
+    await userRole('code-reviewer', role)
+    const { hooks, entries, applied } = await load()
+    const { ctx, notes } = context()
+
+    assert.ok((await loadSkill(hooks, ctx, 'code-reviewer')).startsWith('REVIEWER'))
+
+    assert.deepEqual(applied.calls, ['setModel', 'setThinkingLevel'])
+    assert.deepEqual(entries, [{ customType: 'role-selection', data: { role: 'code-reviewer' } }])
+    assert.equal(notes.length, 1)
+    assert.match(notes[0]!.message, /code-reviewer, for the "audit" skill/)
+  })
+
+  // The user may have picked another model since the role was selected.
+  it('leaves the settings alone if the role is already active', async () => {
+    await userRole('code-reviewer', role)
+    const { hooks, command, applied } = await load()
+    const { ctx } = context()
+    await command.handler('code-reviewer', ctx)
+    const afterSelect = applied.calls.length
+
+    await loadSkill(hooks, ctx, 'code-reviewer')
+
+    assert.equal(applied.calls.length, afterSelect)
+  })
+
+  it('warns once about an unknown role, and keeps the current one', async () => {
+    await userRole('technical-lead', 'LEAD')
+    const { hooks, command } = await load()
+    const { ctx, notes } = context()
+    await command.handler('technical-lead', ctx)
+    const notesBefore = notes.length
+
+    assert.ok((await loadSkill(hooks, ctx, 'nonexistent')).startsWith('LEAD'))
+
+    const added = notes.slice(notesBefore)
+    assert.equal(added.length, 1)
+    assert.equal(added[0]!.type, 'warning')
+    assert.match(added[0]!.message, /"audit".*nonexistent/)
+  })
+
+  it('sets the thinking level even if the model is unavailable', async () => {
+    await userRole('code-reviewer', role)
+    const { hooks, applied } = await load()
+    const { ctx, notes } = context({ modelFound: false })
+
+    await loadSkill(hooks, ctx, 'code-reviewer')
+
+    assert.deepEqual(applied.calls, ['setThinkingLevel'])
+    assert.equal(applied.thinking, 'high')
+    assert.ok(notes.some((n) => n.type === 'warning' && /model is unchanged/.test(n.message)))
   })
 })
 

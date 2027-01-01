@@ -71,7 +71,10 @@ npm install --save-dev --save-exact @earendil-works/pi-coding-agent@"$(pi --vers
 
 The `role-switcher` extension depends on the names of two sections in Pi's
 system prompt. Its tests use Pi's own prompt builder and a real Pi session, and
-fail if an upgrade breaks it. See [ADR 0010](../decisions/0010/README.md).
+fail if an upgrade breaks it. See [ADR 0010](../decisions/0010/README.md). It
+also depends on the order of Pi's events when a skill is loaded, which
+`skill-session.test.ts` checks with a scripted model. See
+[ADR 0012](../decisions/0012/README.md).
 
 The script skips the drift check when Pi isn't installed, such as in CI.
 

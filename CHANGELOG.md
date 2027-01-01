@@ -27,9 +27,13 @@ points in that history. They carry no promise of stability or support.
   instructions, skills, and MCP servers. Roles are Markdown files, and can also
   set the model and thinking level.
 
-- Seven roles come with `role-switcher`: `code-reviewer`, `computer-programmer`,
-  `product-manager`, `software-architect`, `software-tester`, `technical-lead`,
-  and `technical-writer`.
+- A skill can suggest a role, with a `role` key under `metadata` in the
+  front-matter of its `SKILL.md`. The `role-switcher` extension switches to that
+  role automatically when the skill is loaded.
+
+- Eight roles come with `role-switcher`: `code-reviewer`, `computer-programmer`,
+  `general-assistant`, `product-manager`, `software-architect`,
+  `software-tester`, `technical-lead`, and `technical-writer`.
 
 - The `pickling-penguins` extension replaces Pi's "Working..." status with
   random messages.

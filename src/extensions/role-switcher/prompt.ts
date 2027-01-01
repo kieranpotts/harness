@@ -7,7 +7,7 @@
  * ADR 0010.
  */
 
-import type { BeforeAgentStartEvent } from '@earendil-works/pi-coding-agent'
+import type { BeforeAgentStartEvent, ContextWithSystemEvent } from '@earendil-works/pi-coding-agent'
 
 /**
  * Sections of Pi's default prompt that it leaves out of a custom prompt, but
@@ -17,6 +17,9 @@ const KEPT_SECTIONS = ['tools', 'rules'] as const
 
 /** Pi's prompt options, and the prompt they currently produce. */
 export type PromptEvent = Pick<BeforeAgentStartEvent, 'systemPrompt' | 'systemPromptOptions'>
+
+/** The full transcript that Pi is about to send, including system messages. */
+export type Transcript = ContextWithSystemEvent['messages']
 
 /** Replace Pi's identity with the role for this turn. */
 export function applyRolePrompt (roleText: string, event: PromptEvent): void {
@@ -34,6 +37,31 @@ export function applyRolePrompt (roleText: string, event: PromptEvent): void {
     const content = readSection(defaultPrompt, name)
     if (content !== undefined) options.sections[name] = content
   }
+}
+
+/**
+ * Replace the identity in a transcript, for a role that starts partway through
+ * a run. Pi fixes its prompt options when a run starts, so the options can't be
+ * edited until the next one.
+ *
+ * Other sections stay as they are. If the run started with a custom prompt from
+ * `SYSTEM.md`, it has no `tools` or `rules` until the next run adds them.
+ */
+export function applyRoleToTranscript (roleText: string, messages: Transcript): Transcript {
+  return messages.flatMap((message, index) => {
+    if (message.role !== 'system' || message.sections === undefined) return [message]
+
+    // Later system messages patch the sections of the first. Drop any earlier
+    // role from them, or it would override this one.
+    const { preamble, docs, ...sections } = message.sections
+    if (index === 0) {
+      return [{ ...message, sections: { preamble: roleText.trim(), ...sections } }]
+    }
+
+    const isEmpty = Object.keys(sections).length === 0 && message.content.length === 0 &&
+      message.toolsAdded === undefined && message.toolsRemoved === undefined
+    return isEmpty ? [] : [{ ...message, sections }]
+  })
 }
 
 /** The content of a tagged section, or `undefined` if the prompt has none. */
