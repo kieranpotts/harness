@@ -6,9 +6,10 @@
  * base prompt after Pi had already passed the old tool list to the hook. See
  * `dist/core/agent-session.js`.
  *
- * Pi saves model and thinking defaults in `settings.json`. Clearing a role
- * leaves these settings and the session's tools in place. Report failures as
- * warnings so the role prompt remains usable.
+ * Model and thinking changes last for the session, and don't change the
+ * defaults for new ones. Clearing a role leaves these settings and the
+ * session's tools in place. Report failures as warnings so the role prompt
+ * remains usable.
  */
 
 import type { ExtensionAPI, ExtensionContext } from '@earendil-works/pi-coding-agent'
@@ -83,7 +84,8 @@ async function applyModel (
 }
 
 /**
- * Validate names first because `setActiveTools` silently drops unknown tools.
+ * Validate names first because `setActiveTools` silently drops unknown and
+ * hidden tools.
  */
 function applyTools (requested: string[], pi: SettingsHost): string[] {
   /* Only an explicit empty list should disable all tools. */
@@ -98,7 +100,9 @@ function applyTools (requested: string[], pi: SettingsHost): string[] {
 
   let known: string[]
   try {
-    known = pi.getAllTools().map((tool) => tool.name)
+    known = pi.getAllTools()
+      .filter((tool) => tool.exposure !== 'hidden')
+      .map((tool) => tool.name)
   } catch (error) {
     return [`could not read the tool registry: ${message(error)}`]
   }

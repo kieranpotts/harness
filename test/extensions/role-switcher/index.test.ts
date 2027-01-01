@@ -58,7 +58,7 @@ afterEach(async () => {
 })
 
 /**
- * Stub the settings methods so tests never change the user's `settings.json`.
+ * Stub the settings methods so tests never change a running agent.
  */
 async function load (knownTools = ['read', 'bash', 'edit', 'write', 'grep', 'find', 'ls']): Promise<Harness> {
   const hooks = new Map<string, Handler>()

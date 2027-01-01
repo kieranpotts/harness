@@ -180,8 +180,7 @@ export default function (pi: ExtensionAPI): void {
 }
 
 /**
- * Summarize the requested settings. Separate warnings report failures. Model
- * and thinking changes can affect future sessions.
+ * Summarize the requested settings. Separate warnings report failures.
  */
 function describeSettings (settings: RoleSettings): string {
   const parts: string[] = []

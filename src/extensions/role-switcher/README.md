@@ -25,14 +25,16 @@ own prompt is constructed in `buildSystemPrompt`.
 Pi uses the replacement prompt verbatim. The extension strips the front-matter,
 starts with the role body, and rebuilds the following sections in order.
 
-| Section              | Contents                                                    |
-| -------------------- | ----------------------------------------------------------- |
-| Available tools      | Active tools for which Pi supplies descriptions.            |
-| Guidelines           | Pi's guidelines and any additions, with duplicates removed. |
-| `appendSystemPrompt` | Additional instructions before the project context.         |
-| Project context      | Instructions from files such as `AGENTS.md`.                |
-| Skills               | Pi's skill descriptions when `read` is available.           |
-| Working directory    | The current directory, if supplied.                         |
+| Section           | Contents                                                         |
+| ----------------- | ---------------------------------------------------------------- |
+| `tools`           | Active tools for which Pi supplies descriptions.                 |
+| `rules`           | Pi's rules, and those of each tool, with duplicates removed.     |
+| `addendum`        | Additional instructions, eg. from `--append-system-prompt`.      |
+| `project_context` | Instructions from files such as `AGENTS.md`.                     |
+| `skills`          | Pi's skill descriptions, when `read` or `bash` is available.     |
+| `model`           | The name of the current model.                                   |
+| `cwd`             | The current directory, if supplied.                              |
+| Other sections    | Any added by extensions that run before this one. See **limits**. |
 
 The extension omits Pi;s own documentation references. If you want to reinstate
 these to the system prompt, you can simply add them to your custom role
@@ -118,12 +120,23 @@ For the tools list, use the exact names of tools registered in your session. If
 only some of the tool names are recognized, it will enable those and warn you
 about the rest. `tools: []` explicitly disables all tools.
 
-Model and thinking settings persist across sessions. Pi saves them as global
-defaults in `settings.json`, just as it does when you change these setting
-directly via the UI.
+Model and thinking settings last for the current session, and Pi restores them
+when you resume it. They don't change your defaults for new sessions.
 
 The selected role is persisted across sessions. Switching sessions reloads the
 previous role for the new session. Resuming a prior session restore's the role's
 system prompts, but does not reapply front-matter rules (thus it will not change
 the model selection back to the role's default choice). Run `/role <name>` again
 to reapply those settings.
+
+## Limits
+
+- **It needs a matching version of Pi.** The extension mirrors the prompt format
+  of the version of Pi pinned in this repository's `package.json`. Other
+  versions may use a different format, or supply information that the extension
+  leaves out.
+
+- **Sections from Pi's built-in extensions are missing.** Pi runs its built-in
+  extensions after this one, so a role's prompt leaves out the sections they
+  add: the list of MCP servers, and the list of tools that `codemode` scripts
+  can call. The tools themselves still work.

@@ -9,8 +9,8 @@ Install GNU Make and Bash to run the [development targets](./tools.md).
 
 ## Node.js
 
-Use [Node.js](https://nodejs.org) 22.18 or later with `npm`. The tests rely
-on Node's native TypeScript support. CI uses Node.js 24.
+Use [Node.js](https://nodejs.org) 22.19 or later with `npm`. Pi requires it, and
+the tests rely on Node's native TypeScript support. CI uses Node.js 24.
 
 Install the development dependencies from the repository root.
 

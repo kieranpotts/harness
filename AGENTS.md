@@ -18,7 +18,7 @@ TypeScript source directly.
 - **TypeScript** — Pi runs the source directly. Node.js uses native type
   stripping for tests. Type-check separately with `tsc --noEmit`.
 
-- **Node.js 22.18+** for the tooling and the built-in test runner.
+- **Node.js 22.19+** for the tooling and the built-in test runner.
 
 - **ESLint** with [**neostandard**](https://github.com/neostandard/neostandard)
   style rules.

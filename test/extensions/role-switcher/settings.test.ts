@@ -1,6 +1,6 @@
 /**
  * Check the order and validation of settings with a stub. The real setters can
- * change the running agent and write to `settings.json`.
+ * change the running agent.
  */
 
 import { describe, it } from 'node:test'
@@ -19,6 +19,7 @@ interface Recorded {
 /** Stub the four Pi methods used to apply settings. */
 function host (options: {
   knownTools?: string[]
+  hiddenTools?: string[]
   modelFound?: boolean
   modelApplied?: boolean
   throwOn?: string
@@ -29,7 +30,7 @@ function host (options: {
     getAllTools: () => {
       if (options.throwOn === 'getAllTools') throw new Error('registry unavailable')
       return (options.knownTools ?? ['read', 'bash', 'edit', 'write', 'grep', 'find', 'ls'])
-        .map((name) => ({ name }))
+        .map((name) => ({ name, exposure: options.hiddenTools?.includes(name) ? 'hidden' : 'direct' }))
     },
     setActiveTools: (names: string[]) => {
       if (options.throwOn === 'setActiveTools') throw new Error('tools rejected')
@@ -69,6 +70,16 @@ async function apply (settings: RoleSettings, options: Parameters<typeof host>[0
 }
 
 describe('applyRoleSettings', () => {
+  /* Pi ignores hidden tools, so a list of only those would disable every tool. */
+  it('treats hidden tools as unknown', async () => {
+    const some = await apply({ tools: ['read', 'bash'] }, { hiddenTools: ['bash'] })
+    assert.deepEqual(some.recorded.tools, ['read'])
+    assert.match(some.problems.join(), /unknown tools ignored: bash/)
+
+    const none = await apply({ tools: ['bash'] }, { hiddenTools: ['bash'] })
+    assert.deepEqual(none.recorded.calls, [])
+  })
+
   it('does nothing, and reports nothing, for a role that declares nothing', async () => {
     const { problems, recorded } = await apply({})
     assert.deepEqual(recorded.calls, [])

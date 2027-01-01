@@ -1,12 +1,17 @@
 /**
  * Check that replacing Pi's prompt preserves project instructions, skills,
- * tools, and the working directory.
+ * tools, and the working directory, in the same form as Pi's own prompt.
  */
 
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { createSyntheticSourceInfo, type BuildSystemPromptOptions, type Skill } from '@earendil-works/pi-coding-agent'
 import { composeRolePrompt } from '../../../src/extensions/role-switcher/prompt.ts'
+/*
+ * Pi doesn't export its prompt builder. Import the file directly, so that an
+ * upgrade that moves or changes it fails here.
+ */
+import { buildSystemPromptSections } from '../../../node_modules/@earendil-works/pi-coding-agent/dist/core/system-prompt.js'
 
 const ROLE = 'You are a meticulous code reviewer.'
 
@@ -26,7 +31,57 @@ const full: BuildSystemPromptOptions = {
   contextFiles: [{ path: '/workspace/AGENTS.md', content: 'PROJECT-CONVENTIONS' }],
 }
 
+const skills: Skill[] = [{
+  name: 'dataviz',
+  description: 'Charting guidance',
+  filePath: '/w/.pi/skills/dataviz/SKILL.md',
+  baseDir: '/w/.pi/skills/dataviz',
+  sourceInfo: createSyntheticSourceInfo('/w/.pi/skills/dataviz/SKILL.md', { source: 'project' }),
+  disableModelInvocation: false,
+}]
+
+/** Pi's prompt, with the role as the preamble and without Pi's own docs. */
+function upstream (options: BuildSystemPromptOptions): string {
+  const { preamble, docs, ...rest } = buildSystemPromptSections(options)
+  assert.ok(preamble && docs, 'Pi no longer has the sections that a role replaces')
+  return [ROLE, ...Object.values(rest)].join('\n\n')
+}
+
 describe('composeRolePrompt', () => {
+  /* If these fail after an upgrade, update `prompt.ts` to match Pi. */
+  describe('matches Pi\'s own prompt builder', () => {
+    const everything: BuildSystemPromptOptions = {
+      ...full,
+      toolGuidelines: { read: ['READ-RULE'], edit: ['EDIT-RULE', 'READ-RULE'], grep: ['INACTIVE-RULE'] },
+      promptGuidelines: ['NEVER-COMMIT', '  ', 'Be concise in your responses'],
+      appendSystemPrompt: 'EXTRA-INSTRUCTION',
+      sections: { mcp_servers: 'SERVER-LIST', empty: '' },
+      model: { id: 'model-id', name: 'Model Name', provider: 'acme' },
+      skills,
+    }
+
+    const cases: Record<string, BuildSystemPromptOptions> = {
+      'the minimum options': bare,
+      'every option': everything,
+      'no tools': { ...everything, selectedTools: [] },
+      'search tools': { ...everything, selectedTools: ['read', 'grep', 'find', 'ls'] },
+      'bash as the skill reader': { ...everything, selectedTools: ['bash'] },
+      'PowerShell only': { ...everything, selectedTools: ['powershell'] },
+      'both shells': { ...everything, selectedTools: ['bash', 'powershell'] },
+      'some hidden tools': { ...everything, hiddenTools: ['read', 'edit'] },
+      'only hidden tools': { ...everything, hiddenTools: ['read', 'bash', 'edit', 'write'] },
+      'a model named by its ID': { ...everything, model: { id: 'x', name: 'x', provider: 'acme' } },
+      'a custom section that replaces a standard one': { ...everything, sections: { rules: 'CUSTOM-RULES' } },
+      'a Windows working directory': { ...everything, cwd: 'C:\\Users\\k\\project' },
+    }
+
+    for (const [name, options] of Object.entries(cases)) {
+      it(`with ${name}`, () => {
+        assert.equal(composeRolePrompt(ROLE, options), upstream(options))
+      })
+    }
+  })
+
   it('leads with the role text, so the identity is the first thing read', () => {
     assert.ok(composeRolePrompt(ROLE, bare).startsWith(ROLE))
   })
@@ -44,18 +99,18 @@ describe('composeRolePrompt', () => {
   })
 
   it('keeps the working directory', () => {
-    assert.ok(composeRolePrompt(ROLE, full).includes('Current working directory: /workspace'))
+    assert.ok(composeRolePrompt(ROLE, full).includes('<cwd>\n/workspace\n</cwd>'))
   })
 
   it('normalizes Windows separators in the cwd, as Pi does', () => {
     const prompt = composeRolePrompt(ROLE, { cwd: 'C:\\Users\\k\\project' })
-    assert.ok(prompt.includes('Current working directory: C:/Users/k/project'))
+    assert.ok(prompt.includes('<cwd>\nC:/Users/k/project\n</cwd>'))
   })
 
   /* Missing runtime data must not interrupt a turn. */
-  it('omits the cwd line rather than throwing when there is no cwd', () => {
+  it('omits the cwd section rather than throwing when there is no cwd', () => {
     const prompt = composeRolePrompt(ROLE, {} as BuildSystemPromptOptions)
-    assert.equal(prompt.includes('Current working directory'), false)
+    assert.equal(prompt.includes('<cwd>'), false)
     assert.ok(prompt.startsWith(ROLE))
   })
 
@@ -82,11 +137,11 @@ describe('composeRolePrompt', () => {
     /* Make an empty tool list explicit. */
     it('says "(none)" when no tool has a snippet', () => {
       const prompt = composeRolePrompt(ROLE, { cwd: '/w', selectedTools: [] })
-      assert.ok(prompt.includes('Available tools:\n(none)'))
+      assert.ok(prompt.includes('<tools>\n(none)'))
     })
 
     it('notes that custom tools may exist beyond the list', () => {
-      assert.ok(composeRolePrompt(ROLE, full).includes('you may have access to other custom tools'))
+      assert.ok(composeRolePrompt(ROLE, full).includes('Additional tools may be available.'))
     })
   })
 
@@ -128,23 +183,14 @@ describe('composeRolePrompt', () => {
   })
 
   describe('skills', () => {
-    const skills: Skill[] = [{
-      name: 'dataviz',
-      description: 'Charting guidance',
-      filePath: '/w/.pi/skills/dataviz/SKILL.md',
-      baseDir: '/w/.pi/skills/dataviz',
-      sourceInfo: createSyntheticSourceInfo('/w/.pi/skills/dataviz/SKILL.md', { source: 'project' }),
-      disableModelInvocation: false,
-    }]
-
     it('includes them when the read tool is available', () => {
       const prompt = composeRolePrompt(ROLE, { cwd: '/w', skills })
       assert.ok(prompt.includes('dataviz'))
     })
 
-    /* Skills require the `read` tool. */
-    it('omits them when read is not on offer', () => {
-      const prompt = composeRolePrompt(ROLE, { cwd: '/w', selectedTools: ['bash'], skills })
+    /* The agent can read a skill file with either `read` or `bash`. */
+    it('omits them when no active tool can read them', () => {
+      const prompt = composeRolePrompt(ROLE, { cwd: '/w', selectedTools: ['grep'], skills })
       assert.equal(prompt.includes('dataviz'), false)
     })
   })

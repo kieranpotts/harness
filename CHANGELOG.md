@@ -34,3 +34,5 @@ points in that history. They carry no promise of stability or support.
 
 - `make install` installs all the extensions, or only the ones you name. It
   keeps any roles you have already installed, so your edits are safe.
+
+- The extensions are tested against Pi 1.12.0.
