@@ -100,7 +100,7 @@ describe('tool-gate wiring', () => {
     assert.match(outcome.reason ?? '', /user rejected/)
   })
 
-  /* A sensitive filename requires approval even on a read. */
+  // A sensitive filename requires approval even on a read.
   it('prompts for a sensitive-file READ, not just a write', async () => {
     const handler = await loadExtension()
     const { ctx, shown } = approvingUI()

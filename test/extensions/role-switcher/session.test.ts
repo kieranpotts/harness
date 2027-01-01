@@ -34,7 +34,7 @@ describe('role-switcher in a Pi session', () => {
       settingsManager,
       extensionFactories: [
         roleSwitcher,
-        /* Load after the role switcher, as Pi's built-in extensions do. */
+        // Load after the role switcher, as Pi's built-in extensions do.
         (pi: ExtensionAPI) => {
           pi.on('before_agent_start', (event) => { event.systemPromptOptions.sections.later = 'LATER' })
         },

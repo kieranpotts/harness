@@ -82,7 +82,7 @@ describe('applyRolePrompt', () => {
     assert.equal(event.systemPrompt.includes('FORCED'), false)
   })
 
-  /* Pi's built-in extensions add their sections after this extension runs. */
+  // Pi's built-in extensions add their sections after this extension runs.
   it('keeps sections that later extensions add', () => {
     const event = promptEvent({ cwd: '/w' })
     applyRolePrompt(ROLE, event)

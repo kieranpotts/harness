@@ -28,20 +28,16 @@ export async function applyRoleSettings (
 ): Promise<string[]> {
   const problems: string[] = []
 
-  /*
-   * Switch models first. Pi adjusts the thinking level to the new model's
-   * capabilities, which could overwrite a level applied before the switch.
-   */
+  // Switch models first. Pi adjusts the thinking level to the new model's
+  // capabilities, which could overwrite a level applied before the switch.
   if (settings.provider !== undefined && settings.model !== undefined) {
     problems.push(...await applyModel(settings.provider, settings.model, pi, ctx))
   }
 
   if (settings.thinking !== undefined) {
     try {
-      /*
-       * Pi can silently limit the level. The setter doesn't report the final
-       * value.
-       */
+      // Pi can silently limit the level. The setter doesn't report the final
+      // value.
       pi.setThinkingLevel(settings.thinking)
     } catch (error) {
       problems.push(`could not set thinking level: ${message(error)}`)
@@ -70,7 +66,7 @@ async function applyModel (
   }
 
   try {
-    /* Pi returns `false` when the provider lacks credentials. */
+    // Pi returns `false` when the provider lacks credentials.
     const applied = await pi.setModel(model)
     return applied ? [] : [`no API key for ${provider}, so the model is unchanged`]
   } catch (error) {

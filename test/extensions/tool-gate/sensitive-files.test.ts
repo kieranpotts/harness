@@ -49,7 +49,7 @@ describe('pathArguments', () => {
     )
   })
 
-  /* Only `command-gate` inspects the `command` string passed to `bash`. */
+  // Only `command-gate` inspects the `command` string passed to `bash`.
   it('ignores a command argument, which no tool takes', () => {
     assert.deepEqual(pathArguments({ command: 'cat id_rsa' }), [])
   })

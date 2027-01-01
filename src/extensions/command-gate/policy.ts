@@ -144,7 +144,7 @@ export function vetCommand (command: string, policy: CommandPolicy): CommandVerd
 
   const args = tokens.slice(1)
 
-  /* An allowed program can still name a sensitive file. */
+  // An allowed program can still name a sensitive file.
   const sensitive = sensitiveToken(tokens)
   const unknownProgram = !isAllowedProgram(program, policy)
 

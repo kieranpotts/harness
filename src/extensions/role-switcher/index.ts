@@ -61,26 +61,22 @@ export default function (pi: ExtensionAPI): void {
     const summary = describeSettings(settings)
     ctx.ui.notify(`Role: ${name}${summary === '' ? '' : ` (${summary})`}`, 'info')
 
-    /* Confirm the selection before reporting any settings that failed. */
+    // Confirm the selection before reporting any settings that failed.
     for (const problem of [...problems, ...applied]) {
       ctx.ui.notify(`Role "${name}": ${problem}`, 'warning')
     }
   }
 
-  /*
-   * `/role` — pick a role, by name or from a menu.
-   *
-   *   /role           discover and show the selector
-   *   /role <name>    select directly, skipping the menu
-   *   /role none      clear, reverting to Pi's default prompt
-   */
+  // `/role` — pick a role, by name or from a menu.
+  //
+  //   /role           discover and show the selector
+  //   /role <name>    select directly, skipping the menu
+  //   /role none      clear, reverting to Pi's default prompt
   pi.registerCommand('role', {
     description: 'Switch the system prompt to a named role',
-    /*
-     * Completions have no session context. If the process and session
-     * directories differ, suggestions may differ from the roles the handler
-     * finds.
-     */
+    // Completions have no session context. If the process and session
+    // directories differ, suggestions may differ from the roles the handler
+    // finds.
     getArgumentCompletions: async (prefix) => {
       const roles = await discoverRoles(roleDirs(process.cwd(), homedir()))
       return [...roles.keys(), NO_ROLE]
@@ -90,7 +86,7 @@ export default function (pi: ExtensionAPI): void {
     handler: async (args, ctx) => {
       const requested = args.trim()
 
-      /* Allow clearing a stale selection even if all role files are gone. */
+      // Allow clearing a stale selection even if all role files are gone.
       if (requested === NO_ROLE) {
         select(undefined)
         ctx.ui.notify('Role cleared. Using Pi\'s default prompt.', 'info')
@@ -122,7 +118,7 @@ export default function (pi: ExtensionAPI): void {
 
       const chosen = await ctx.ui.select('Pick a role:', [NO_ROLE_LABEL, ...roles.keys()])
 
-      /* Dismissing the menu preserves the selection. */
+      // Dismissing the menu preserves the selection.
       if (chosen === undefined) return
 
       if (chosen === NO_ROLE_LABEL) {
@@ -137,22 +133,20 @@ export default function (pi: ExtensionAPI): void {
     },
   })
 
-  /* Restore only the incoming session's selection. */
+  // Restore only the incoming session's selection.
   pi.on('session_start', async (_event, ctx) => {
     selected = lastSelection(ctx) ?? undefined
     missingWarned = false
   })
 
-  /* Discard local state. The session entry survives shutdown. */
+  // Discard local state. The session entry survives shutdown.
   pi.on('session_shutdown', async () => {
     selected = undefined
     missingWarned = false
   })
 
-  /*
-   * Read the active role on every turn. Pi passes fresh options each time, so
-   * its base prompt applies if no role is selected or available.
-   */
+  // Read the active role on every turn. Pi passes fresh options each time, so
+  // its base prompt applies if no role is selected or available.
   pi.on('before_agent_start', async (event, ctx) => {
     if (selected === undefined) return
 
@@ -160,12 +154,10 @@ export default function (pi: ExtensionAPI): void {
     const path = roles.get(selected)
     const text = path !== undefined ? await readRole(path) : undefined
 
-    /* Use only the body. Selection already handled settings and warnings. */
+    // Use only the body. Selection already handled settings and warnings.
     const body = text === undefined ? undefined : parseRole(text).body
 
-    /*
-     * Keep the selection so a temporary file change does not clear the role.
-     */
+    // Keep the selection so a temporary file change does not clear the role.
     if (body === undefined || body.trim().length === 0) {
       if (!missingWarned) {
         missingWarned = true
@@ -213,7 +205,7 @@ function lastSelection (ctx: ExtensionContext): string | null | undefined {
     if (typeof role === 'string' && role.length > 0) return role
     if (role === null) return null
 
-    /* Skip malformed entries from older or hand-edited sessions. */
+    // Skip malformed entries from older or hand-edited sessions.
   }
 
   return undefined

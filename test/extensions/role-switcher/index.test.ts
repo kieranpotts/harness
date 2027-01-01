@@ -148,7 +148,7 @@ describe('role-switcher wiring', () => {
     assert.ok(command.description)
   })
 
-  /* With no role selected, the handler must leave Pi's prompt untouched. */
+  // With no role selected, the handler must leave Pi's prompt untouched.
   it('changes nothing with no role selected, leaving Pi\'s prompt alone', async () => {
     const { hooks } = await load()
     const { ctx } = context()
@@ -201,7 +201,7 @@ describe('/role <name>', () => {
     assert.equal(await runTurn(hooks, ctx), defaultPrompt())
   })
 
-  /* Clearing must work even after all role files have been deleted. */
+  // Clearing must work even after all role files have been deleted.
   it('clears even when no role files exist', async () => {
     const { command } = await load()
     const { ctx, notes } = context()
@@ -247,7 +247,7 @@ describe('/role with no argument', () => {
     assert.ok(prompt.startsWith('You are a software tester.'))
   })
 
-  /* Esc preserves the role. Choosing "none" clears it. */
+  // Esc preserves the role. Choosing "none" clears it.
   it('leaves the current role alone when the menu is dismissed', async () => {
     await userRole('software-tester', 'TESTER')
     const { hooks, command } = await load()
@@ -285,7 +285,7 @@ describe('/role with no argument', () => {
 })
 
 describe('applying a role each turn', () => {
-  /* Body edits take effect on the next turn without another selection. */
+  // Body edits take effect on the next turn without another selection.
   it('picks up an edit to the role file with no re-selection', async () => {
     await userRole('code-reviewer', 'FIRST-VERSION')
     const { hooks, command } = await load()
@@ -341,7 +341,7 @@ describe('applying a role each turn', () => {
       assert.match(warnings[0]!.message, /code-reviewer/)
     })
 
-    /* A file may briefly disappear while the user edits it. */
+    // A file may briefly disappear while the user edits it.
     it('keeps the selection, so the role resumes if the file returns', async () => {
       await userRole('code-reviewer', 'REVIEWER')
       const { hooks, command } = await load()
@@ -388,7 +388,7 @@ describe('role front-matter', () => {
     assert.equal(applied.thinking, 'high')
   })
 
-  /* Configuration must not reach the model as instructions. */
+  // Configuration must not reach the model as instructions.
   it('keeps the front-matter block out of the system prompt', async () => {
     await userRole('code-reviewer', withSettings)
     const { hooks, command } = await load()
@@ -422,7 +422,7 @@ describe('role front-matter', () => {
 
     assert.ok(notes.some((n) => n.type === 'warning' && /thinking/.test(n.message)))
 
-    /* An invalid setting must leave the prompt usable. */
+    // An invalid setting must leave the prompt usable.
     const prompt = await runTurn(hooks, ctx)
     assert.ok(prompt.startsWith('You are a reviewer.'))
   })
@@ -437,7 +437,7 @@ describe('role front-matter', () => {
     assert.deepEqual(applied.calls, [])
   })
 
-  /* Applying settings every turn would override manual changes. */
+  // Applying settings every turn would override manual changes.
   it('does not re-apply settings on every turn', async () => {
     await userRole('code-reviewer', withSettings)
     const { hooks, command, applied } = await load()
@@ -451,7 +451,7 @@ describe('role front-matter', () => {
     assert.equal(applied.calls.length, afterSelect, 'turns must not re-push settings')
   })
 
-  /* Clearing the role keeps the settings in effect. */
+  // Clearing the role keeps the settings in effect.
   it('leaves the settings in place when the role is cleared', async () => {
     await userRole('code-reviewer', withSettings)
     const { command, applied } = await load()
@@ -475,7 +475,7 @@ describe('role front-matter', () => {
     assert.ok(notes.some((n) => n.type === 'warning' && /not in the registry/.test(n.message)))
   })
 
-  /* Only front-matter edits require another selection. */
+  // Only front-matter edits require another selection.
   it('picks up edited front-matter on re-selection', async () => {
     await userRole('reviewer', '---\nthinking: low\n---\nBody.')
     const { command, applied } = await load()
@@ -532,7 +532,7 @@ describe('session state', () => {
     assert.equal(await runTurn(hooks, ctx), defaultPrompt())
   })
 
-  /* Switching sessions must discard the previous session's role. */
+  // Switching sessions must discard the previous session's role.
   it('does not leak a role into a session that never selected one', async () => {
     await userRole('code-reviewer', 'REVIEWER')
     const { hooks, command } = await load()

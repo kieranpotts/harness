@@ -33,7 +33,7 @@ export async function discoverRoles (dirs: string[]): Promise<Map<string, string
     }
   }
 
-  /* Keep menu order independent of filesystem order. */
+  // Keep menu order independent of filesystem order.
   return new Map([...found].sort(([a], [b]) => a.localeCompare(b)))
 }
 
@@ -54,7 +54,7 @@ async function listRoleFiles (dir: string): Promise<string[]> {
       .filter((entry) => !entry.isDirectory() && entry.name.endsWith(ROLE_EXTENSION))
       .map((entry) => entry.name)
   } catch {
-    /* Treat a missing or unreadable directory as empty. */
+    // Treat a missing or unreadable directory as empty.
     return []
   }
 }

@@ -80,7 +80,7 @@ describe('applying a model', () => {
     assert.match(problems[0]!, /not in the registry/)
   })
 
-  /* Pi returns `false` when the provider lacks credentials. */
+  // Pi returns `false` when the provider lacks credentials.
   it('reports a provider with no API key', async () => {
     const { problems } = await apply(
       { provider: 'anthropic', model: 'claude-sonnet-5' },
@@ -117,10 +117,8 @@ describe('applying a thinking level', () => {
 })
 
 describe('ordering', () => {
-  /*
-   * Switching models can reset the thinking level. Apply the requested level
-   * last.
-   */
+  // Switching models can reset the thinking level. Apply the requested level
+  // last.
   it('sets the model before the thinking level', async () => {
     const { recorded } = await apply({ provider: 'a', model: 'm', thinking: 'max' })
     assert.deepEqual(recorded.calls, ['setModel', 'setThinkingLevel'])

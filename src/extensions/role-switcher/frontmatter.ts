@@ -47,10 +47,8 @@ export function parseRole (text: string): ParsedRole {
     frontmatter = parsed.frontmatter
     body = parsed.body
   } catch {
-    /*
-     * Exclude malformed front-matter from the prompt when both delimiters
-     * exist.
-     */
+    // Exclude malformed front-matter from the prompt when both delimiters
+    // exist.
     problems.push('the front-matter block is not valid YAML, so no settings were applied')
     return { settings: {}, body: stripBlock(text), problems }
   }
@@ -62,10 +60,7 @@ export function parseRole (text: string): ParsedRole {
 function readSettings (frontmatter: Record<string, unknown>, problems: string[]): RoleSettings {
   const settings: RoleSettings = {}
 
-  /*
-   * Model IDs can occur under multiple providers. The registry needs both
-   * keys.
-   */
+  // Model IDs can occur under multiple providers. The registry needs both keys.
   const provider = readString(frontmatter.provider)
   const model = readString(frontmatter.model)
   if (provider !== undefined && model !== undefined) {

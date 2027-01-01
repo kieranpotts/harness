@@ -19,7 +19,7 @@ export default function (pi: ExtensionAPI): void {
     const input = event.input as Record<string, unknown>
     const sensitive = findSensitiveArgument(input)
 
-    /* Calls that match neither rule can proceed without approval. */
+    // Calls that match neither rule can proceed without approval.
     if (sensitive === undefined && !requiresConfirmation(event.toolName)) {
       return undefined
     }

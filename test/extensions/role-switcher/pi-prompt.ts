@@ -19,7 +19,7 @@ export { buildSystemPrompt, buildSystemPromptSections }
 export function promptEvent (options: BuildSystemPromptOptions): PromptEvent {
   const systemPromptOptions = normalizeBuildSystemPromptOptions(options)
   return {
-    /* Pi renders the prompt again each time a handler reads it. */
+    // Pi renders the prompt again each time a handler reads it.
     get systemPrompt () { return buildSystemPrompt(systemPromptOptions) },
     systemPromptOptions,
   }

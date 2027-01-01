@@ -26,10 +26,8 @@ export default function (pi: ExtensionAPI): void {
   const envFence = process.env[FENCE_ENV]
   const envCwd = process.env[CWD_ENV]
 
-  /*
-   * Use the session's current directory for both path checks and execution
-   * unless the user supplied an override.
-   */
+  // Use the session's current directory for both path checks and execution
+  // unless the user supplied an override.
   registerBashTool(pi, (ctx) => buildPolicy(
     envAllowlist,
     envFence,

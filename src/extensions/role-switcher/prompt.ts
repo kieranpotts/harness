@@ -22,11 +22,9 @@ export type PromptEvent = Pick<BeforeAgentStartEvent, 'systemPrompt' | 'systemPr
 export function applyRolePrompt (roleText: string, event: PromptEvent): void {
   const options = event.systemPromptOptions
 
-  /*
-   * A prompt forced by another extension would hide the role. Clear it, along
-   * with any custom prompt from `SYSTEM.md`, so Pi renders its default prompt.
-   * `systemPrompt` reflects each change to the options.
-   */
+  // A prompt forced by another extension would hide the role. Clear it, along
+  // with any custom prompt from `SYSTEM.md`, so Pi renders its default prompt.
+  // `systemPrompt` reflects each change to the options.
   options.forceSystemPrompt = undefined
   options.customPrompt = undefined
   const defaultPrompt = event.systemPrompt

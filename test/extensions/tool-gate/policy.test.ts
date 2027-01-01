@@ -62,7 +62,7 @@ describe('describeForPrompt — the display cap', () => {
     assert.equal(describeForPrompt(detail), detail)
   })
 
-  /* Typical paths should fit in the dialog without truncation. */
+  // Typical paths should fit in the dialog without truncation.
   it('leaves every currently gated shape uncapped', () => {
     for (const detail of [
       describeCall('mcp_write_file', { path: '/workspace/' + 'a/'.repeat(60) + 'x.ts' }),
@@ -80,7 +80,7 @@ describe('describeForPrompt — the display cap', () => {
     assert.equal(out.startsWith('mcp_write_file: xxx'), true)
   })
 
-  /* Show how much of the operation the user cannot see. */
+  // Show how much of the operation the user cannot see.
   it('says how much it withheld', () => {
     const detail = 'mcp_write_file: ' + 'x'.repeat(5000)
     const out = describeForPrompt(detail)

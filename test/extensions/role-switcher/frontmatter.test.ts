@@ -15,7 +15,7 @@ describe('parseRole without front-matter', () => {
     assert.deepEqual(problems, [])
   })
 
-  /* Roles without front-matter must retain their original text. */
+  // Roles without front-matter must retain their original text.
   it('preserves a multi-line body', () => {
     const text = 'You are a reviewer.\n\nWhat you review for:\n- Correctness\n'
     assert.equal(parseRole(text).body, text)
@@ -41,7 +41,7 @@ describe('parseRole with front-matter', () => {
     })
   })
 
-  /* Settings must stay out of the prompt. */
+  // Settings must stay out of the prompt.
   it('keeps the block out of the prompt', () => {
     const { body } = parseRole(text)
     assert.equal(body, 'You are a reviewer.')
@@ -59,7 +59,7 @@ describe('parseRole with front-matter', () => {
     assert.deepEqual(problems, [], 'unknown keys are how a file carries notes')
   })
 
-  /* Roles don't control tools, but older role files may still list them. */
+  // Roles don't control tools, but older role files may still list them.
   it('ignores a leftover tools list', () => {
     const { settings, body, problems } = parseRole('---\nthinking: high\ntools: [read, grep]\n---\nBody.')
     assert.deepEqual(settings, { thinking: 'high' })
@@ -69,7 +69,7 @@ describe('parseRole with front-matter', () => {
 })
 
 describe('parseRole validation', () => {
-  /* The registry needs both a provider and a model ID. */
+  // The registry needs both a provider and a model ID.
   it('rejects a model without a provider, and says so', () => {
     const { settings, problems } = parseRole('---\nmodel: claude-sonnet-5\n---\nBody.')
     assert.equal('model' in settings, false)
@@ -103,7 +103,7 @@ describe('parseRole validation', () => {
 })
 
 describe('parseRole on malformed input', () => {
-  /* Discard the malformed block and preserve the prompt body. */
+  // Discard the malformed block and preserve the prompt body.
   it('drops unparseable YAML, strips the block, and keeps the body', () => {
     const text = '---\nthis: [is: not: valid\n---\nYou are a reviewer.'
     const { settings, body, problems } = parseRole(text)
@@ -114,7 +114,7 @@ describe('parseRole on malformed input', () => {
     assert.match(problems[0]!, /not valid YAML/)
   })
 
-  /* Without a closing delimiter, the parser cannot identify the body. */
+  // Without a closing delimiter, the parser cannot identify the body.
   it('leaves an unterminated block alone rather than discarding everything', () => {
     const { body } = parseRole('---\nprovider: anthropic\nYou are a reviewer.')
     assert.ok(body.includes('You are a reviewer.'))

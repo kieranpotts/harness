@@ -41,7 +41,7 @@ describe('discoverRoles', () => {
     assert.equal(roles.get('code-reviewer'), join(userDir, 'code-reviewer.md'))
   })
 
-  /* Most projects have no roles directory. */
+  // Most projects have no roles directory.
   it('yields nothing for a directory that does not exist', async () => {
     const roles = await discoverRoles([join(dir, 'absent')])
     assert.equal(roles.size, 0)
@@ -53,7 +53,7 @@ describe('discoverRoles', () => {
     assert.equal((await discoverRoles([userDir])).size, 0)
   })
 
-  /* Ignore directories even when their names end in `.md`. */
+  // Ignore directories even when their names end in `.md`.
   it('ignores a directory that happens to end in .md', async () => {
     await mkdir(join(userDir, 'architect.md'))
     assert.equal((await discoverRoles([userDir])).size, 0)
@@ -74,7 +74,7 @@ describe('discoverRoles', () => {
     assert.deepEqual([...(await discoverRoles([userDir, projectDir])).keys()], ['product-manager', 'technical-lead'])
   })
 
-  /* Keep menu order independent of filesystem order. */
+  // Keep menu order independent of filesystem order.
   it('sorts names, so the menu is stable rather than readdir-ordered', async () => {
     for (const name of ['technical-writer', 'code-reviewer', 'product-manager']) {
       await writeFile(join(userDir, `${name}.md`), 'x')
@@ -100,7 +100,7 @@ describe('readRole', () => {
     assert.equal(await readRole(path), 'You are a tester.\n\nLine two.\n')
   })
 
-  /* A role file can disappear between discovery and use. */
+  // A role file can disappear between discovery and use.
   it('returns undefined for a file that is gone rather than throwing', async () => {
     assert.equal(await readRole(join(userDir, 'never-existed.md')), undefined)
   })
