@@ -49,3 +49,4 @@ old record's status to `SUPERSEDED` and link to its replacement.
 - [0011 Keep tool selection out of roles](./0011/README.md)
 - [0012 Let skills suggest a role](./0012/README.md)
 - [0013 Replace the third-party web tools with a minimal local extension](./0013/README.md)
+- [0014 Extend the project to the whole agent harness](./0014/README.md)
