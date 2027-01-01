@@ -21,16 +21,15 @@ The maintainer has developed Pi extensions that fall into two categories:
 
 ## Decision
 
-Two separate projects will specialize in each use case.
+Each project will focus on one of these two use cases.
 
 This repository has extensions for at-keyboard, AI-assisted development. All
 these extensions will be designed to run in an out-of-the-box installation of
 Pi, with a person watching the session. It is expected that many of these
 extensions will be manually triggered by the user.
 
-A separate project will provide extended harness infrastructure to provide
-hardened security around unattended agents — containers, inference proxies,
-MCP servers, audit logs, etc.
+A separate project will provide containers, inference proxies, MCP servers,
+and audit logs for unattended agents.
 
 ## Consequences
 
@@ -44,8 +43,7 @@ the host with the user's permissions.
 
 ## Alternatives
 
-**Use the hardened harness for everything.** This is not practical for all kinds
-of development task. By defined, a hardened harness puts constraints around
-running agents. For example, depending on the level of hardening, it may not
-always possible to run all kinds of tests, or even to run some types of build
-step.
+**Use the hardened harness for everything.** This is impractical for some
+development tasks. By design, a hardened harness restricts what agents can
+do. Depending on those restrictions, agents may be unable to run certain
+tests or build steps.

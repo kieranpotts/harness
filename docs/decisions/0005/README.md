@@ -23,14 +23,14 @@ The event covers every tool, including those that come from MCP servers.
 
 ## Decision
 
-A "tool gate" extension will prompt the user to approve two kinds of tool call.
+A "tool gate" extension will prompt the user to approve two kinds of tool calls.
 
 - **Mutating calls** that write, edit, move, and create files and directories.
-  These types of calls are recognized from tools' names, so MCP tools such as
-  `mcp_write_file` will be automatically included in this group.
+  The extension will recognize these calls by tool name, including MCP tools
+  such as `mcp_write_file`.
 
 - **Calls that name a sensitive file**, whether to read or write it. Files such
-  as `.env`, `id_rsa`, and `*.pem` will be recognized by their filename.
+  as `.env`, `id_rsa`, and `*.pem` will be recognized by their filenames.
 
 All other calls will run without an approval prompt.
 
@@ -42,7 +42,7 @@ Logging is not in scope at this time.
 
 ## Consequences
 
-Routine reads and other safe operations are allowed by default, and do not
+Routine reads and other safe operations are allowed by default and do not
 interrupt the user.
 
 With this extension installed, Pi will not be able to edit files when it is run
@@ -52,7 +52,7 @@ which to prompt the user.
 Both checks depend on naming conventions for tool calls. A mutating tool will
 not be gated by this extension if its name is not on the block list. For
 example, a tool named `delete_file` will run without a prompt. Likewise, a
-secret will not be noticed if it is a file with an ordinary name, such as
+secret will not be noticed if it is in a file with an ordinary name, such as
 `config.json`.
 
 This extension also cannot see inside a `bash` command. A separate decision

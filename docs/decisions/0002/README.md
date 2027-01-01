@@ -11,13 +11,13 @@ ACCEPTED
 
 ## Context
 
-Extensions are written in TypeScript. Pi run `.ts` files directly. It doesn't
+Extensions are written in TypeScript. Pi runs `.ts` files directly. It doesn't
 need compiled JavaScript.
 
-Node.js can also run TypeScript directly, by stripping the type annotations. It
+Node.js can also run TypeScript directly by stripping the type annotations. It
 does this by default from version 22.18.
 
-The extensions are small, and have no runtime dependencies other than Pi and
+The extensions are small and have no runtime dependencies other than Pi and
 Node's standard library.
 
 ## Decision
@@ -31,25 +31,22 @@ directly. A test framework is not needed.
 **Type-checking** will be a separate check, `tsc --noEmit`.
 
 **Local imports** will need to include the `.ts` extension (Node's
-type-stripping requires this).
+type stripping requires this).
 
 ## Consequences
 
-The installed code will be the same as the source code. This makes the
-development feedback loop extremely quick — simply re-run the installer, then
-`/reload` in Pi.
+The installed code will match the source. To try a change, run `make install`
+and then enter `/reload` in Pi.
 
 Development environments will need Node 22.18 or newer. Code will be limited to
 TypeScript syntax that can be stripped, so features that generate code, such as
 enums and parameter properties, can't be used.
 
-Tests will run under Node, but Pi has its own loader, and the two resolve
-imports differently. The consequence is that a passing test will _not_ prove
-that an extension loads successfully in Pi. When the tests are run, types
-imported from Pi core will be checked against the version of the Pi package
-(`@earendil-works/pi-coding-agent`) pinned in `devDependencies` in
-`package.json`. It's entirely possible this could drift from the version
-of Pi currently installed. The solution is to add a check to catch drift.
+Node and Pi resolve imports differently, so passing tests alone cannot prove
+that an extension loads in Pi. Type-checking uses the version of
+`@earendil-works/pi-coding-agent` pinned in `devDependencies` in
+`package.json`. A separate check will detect drift between that version and
+the installed version of Pi.
 
 ## Alternatives
 

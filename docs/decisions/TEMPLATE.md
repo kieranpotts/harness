@@ -14,33 +14,31 @@ PROPOSED | ACCEPTED | REJECTED | SUPERSEDED
 
 ## Context
 
-What is the situation that forces a decision? Describe the relevant part of the
+Why do you need to make a decision now? Describe the relevant part of the
 system as it stands today and where it falls short. State the constraints —
 technical, operational, or organizational — that bound the options. Omit any
 history that does not bear on the choice.
 
 ## Decision
 
-The decision, stated plainly and in the active voice: "We will …". Describe the
-solution in enough detail that a reader can recognize it in the code. Cover the
-corner cases you can foresee. Diagrams and other artifacts MAY be embedded or
-linked.
+State the decision in the active voice, starting with "We will …". Describe
+the solution in enough detail for a reader to recognize it in the code.
+Cover foreseeable edge cases. You MAY embed or link to diagrams and other
+supporting materials.
 
 ## Consequences
 
-What becomes easier, and what becomes harder. Be honest about the downsides.
-Note any effect on cross-cutting concerns — security, performance, availability,
-operability — and any technical debt this decision knowingly takes on.
+Explain what becomes easier and what becomes harder. Describe any effects on
+security, performance, availability, and operations. Identify any technical
+debt the decision introduces.
 
 ## Alternatives
 
-What else was considered, and why it was not chosen. One short paragraph each.
-An alternative dismissed without explanation is worse than none at all, because
-it will be raised again.
+Give each alternative a short paragraph. Explain why you rejected it so
+future readers can tell whether the reasons still apply.
 
 ## References
 
-Links to supporting artifacts and external sources. Artifacts that back this
-record — diagrams, prototypes, benchmarks, data — SHOULD live alongside it in
-this directory and be linked with relative paths, so the record stays
-self-contained.
+Link to supporting materials and external sources. Diagrams, prototypes,
+benchmarks, and data SHOULD live alongside this record. Use relative links
+to keep the record self-contained.

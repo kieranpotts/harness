@@ -30,12 +30,11 @@ There is no release pipeline. A change is available as soon as it is pushed
 to the default branch.
 
 Users can't tell which version of an extension they have installed. To get a
-fix, they have to pull the latest changes and reinstall.
+fix, they have to pull the latest changes and run `make install` again.
 
 The commit log is the only record of what changed.
 
 ## Alternatives
 
 **Implement a formal release pipeline and changelog.** This option will be
-revisited should there be wider demand for the extensions, beyond the
-maintainer's own needs.
+revisited if demand for the extensions grows beyond the maintainer's own needs.
