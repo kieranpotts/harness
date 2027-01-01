@@ -17,6 +17,7 @@
   },
   "scripts": {
     "check": "./run/check",
+    "drift": "./run/drift",
     "fix": "./run/fix",
     "lint": "./run/lint",
     "typecheck": "./run/typecheck",

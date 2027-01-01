@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+
+#
+# Check that the installed version of Pi matches the version pinned in
+# `package.json`.
+#
+# The type-check and the tests run against the pinned version, but the
+# extensions run in the installed one. If the two differ, the other checks say
+# nothing reliable about whether the extensions work in the installed Pi.
+#
+# Skipped, successfully, when Pi is not installed, as is the case in CI.
+#
+# Usage: ./run/drift
+#
+
+set -euo pipefail
+
+# Resolve the repository root so the script works from any directory.
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo_root="$(cd "${script_dir}/.." && pwd)"
+
+package="@earendil-works/pi-coding-agent"
+
+# Find the installed Pi. `npm run` puts `node_modules/.bin` at the front of the
+# PATH, and the `pi` in there is the pinned version, which always matches.
+pi_bin=""
+while IFS= read -r candidate; do
+  if [[ "${candidate}" != */node_modules/.bin/pi ]]; then
+    pi_bin="${candidate}"
+    break
+  fi
+done < <(type -aP pi)
+
+if [[ -z "${pi_bin}" ]]; then
+  echo "Pi is not installed. Skipping the version drift check."
+  exit 0
+fi
+
+cd "${repo_root}"
+pinned="$(node -p 'require("./package.json").devDependencies[process.argv[1]]' "${package}")"
+installed="$("${pi_bin}" --version)"
+
+if [[ "${installed}" != "${pinned}" ]]; then
+  {
+    echo "Pi version drift: ${installed} is installed, but package.json pins ${pinned}."
+    echo "To check the extensions against the installed version, update the pin:"
+    echo "  npm install --save-dev --save-exact ${package}@${installed}"
+  } >&2
+  exit 1
+fi
+
+echo "Pi ${installed} is installed, matching the version pinned in package.json."

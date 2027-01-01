@@ -46,7 +46,7 @@ there is no build step.
   so seeds kept there would ship into `~/.pi/agent/extensions/` as dead weight.
 
 - **`run/`** — Dev scripts: `install`, `lint`, `fix`, `format`, `typecheck`,
-  `test`, and `check`.
+  `test`, `drift`, and `check`.
 
 - **`tsconfig.json`** — TypeScript config for the `noEmit` type-check (NodeNext,
   strict, `.ts` import extensions allowed). Not a build config.
@@ -94,17 +94,21 @@ there is no build step.
 - **`make test`** — Run the test suite. To forward extra args to `node --test`,
   eg. `--watch`, run `./run/test` directly.
 
-- **`make check`** — Run the linter, then the type-check, then the tests. CI
-  runs the same checks, and this is the command to run before committing.
+- **`make drift`** — Check that the installed version of Pi matches the version
+  pinned in `package.json`. Skipped if Pi is not installed, eg. in CI.
 
-- **`shellcheck run/install run/lint run/fix run/format run/test run/check run/typecheck run/inc/**/*.sh`**
+- **`make check`** — Run the linter, then the type-check, then the tests, then
+  the drift check. CI runs the same script, and this is the command to run
+  before committing.
+
+- **`shellcheck run/install run/lint run/fix run/format run/test run/drift run/check run/typecheck run/inc/**/*.sh`**
   — Lint the shell scripts.
 
 - **`make format`** — Format the Markdown files, in place. To format only some
   files, run `./run/format <file>...` directly.
 
-The `lint`, `fix`, `typecheck`, `test`, and `check` scripts are also exposed as
-`npm run` aliases.
+The `lint`, `fix`, `typecheck`, `test`, `drift`, and `check` scripts are also
+exposed as `npm run` aliases.
 
 ## Rules
 

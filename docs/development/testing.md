@@ -6,9 +6,10 @@ Run all the checks before committing:
 make check
 ```
 
-This runs the linter, then the type-checker, then the tests, and stops at the
-first failure. The [`Check`](../../.github/workflows/check.yaml) workflow runs
-the same script on every push and pull request.
+This runs the linter, then the type-checker, then the tests, then the Pi version
+drift check, and stops at the first failure. The
+[`Check`](../../.github/workflows/check.yaml) workflow runs the same script on
+every push and pull request.
 
 Each check can be run on its own. To pass extra arguments to the underlying
 tool, run the script directly. The checks are also available as `npm run`
@@ -20,7 +21,8 @@ scripts.
 | `make fix`       | `./run/fix`       | ESLint, with `--fix`    |
 | `make typecheck` | `./run/typecheck` | `tsc --noEmit`          |
 | `make test`      | `./run/test`      | Node's test runner      |
-| `make check`     | `./run/check`     | Lint, type-check, test  |
+| `make drift`     | `./run/drift`     | `pi --version`          |
+| `make check`     | `./run/check`     | All but `make fix`      |
 
 ## Linting
 
@@ -49,14 +51,32 @@ in an extension's directory.
 ./run/test --watch    # Re-run on change.
 ```
 
+## Pi version drift
+
+The type-checker and the tests use the version of Pi pinned in `package.json`,
+but the extensions run in the version you have installed. `make drift` fails if
+the two differ.
+
+To fix it, update the pin to the installed version, then run `make check` again:
+
+```sh
+npm install --save-dev --save-exact @earendil-works/pi-coding-agent@<version>
+```
+
+`role-switcher` mirrors some of Pi's internals, so it also needs a manual check
+against each new version. See
+[ADR 0006](../decisions/0006-roles-as-prompt-files/README.md).
+
+The check is skipped if Pi isn't installed, so it does nothing in CI.
+
 ## Shell scripts
 
 `make check` doesn't cover the shell scripts. After changing one, run
 [ShellCheck](https://www.shellcheck.net):
 
 ```sh
-shellcheck run/check run/fix run/format run/install run/lint run/test \
-  run/typecheck run/inc/fn/*.sh run/inc/var/*.sh
+shellcheck run/check run/drift run/fix run/format run/install run/lint \
+  run/test run/typecheck run/inc/fn/*.sh run/inc/var/*.sh
 ```
 
 ## EditorConfig

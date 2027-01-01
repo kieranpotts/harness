@@ -5,7 +5,7 @@
 # See: docs > development > tools.
 #
 
-.PHONY: install lint fix typecheck test check format help
+.PHONY: install lint fix typecheck test drift check format help
 
 help:
 	@echo "Available targets:"
@@ -14,7 +14,8 @@ help:
 	@echo "  fix        - Auto-fix lint problems with ESLint, then report anything that remains"
 	@echo "  typecheck  - Type-check all TypeScript sources with tsc, without emitting output"
 	@echo "  test       - Run the test suite with the Node.js built-in test runner"
-	@echo "  check      - Run all checks: lint, then type-check, then tests, in sequence"
+	@echo "  drift      - Check that the installed version of Pi matches the pinned version"
+	@echo "  check      - Run all checks: lint, type-check, tests, then drift, in sequence"
 	@echo "  format     - Format the Markdown files"
 	@echo "  help       - Show this help message"
 
@@ -32,6 +33,9 @@ typecheck:
 
 test:
 	./run/test
+
+drift:
+	./run/drift
 
 check:
 	./run/check
