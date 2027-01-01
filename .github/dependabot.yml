@@ -48,14 +48,23 @@ updates:
     labels:
       - MAINTENANCE
     ignore:
-      # neostandard supports only ESLint v9. See `eslint.config.js`.
-      - dependency-name: eslint
+      # typescript-eslint, which neostandard depends on, supports only
+      # TypeScript versions below 6.1.
+      - dependency-name: typescript
+        versions:
+          - ">=6.1.0"
+      # Keep the Node.js types on the major version that CI runs.
+      - dependency-name: "@types/node"
         update-types:
           - version-update:semver-major
     groups:
       # Pi is left out of the group, so that each bump gets its own pull
       # request. `role-switcher` depends on the format of Pi's system prompt, so
       # a new version needs a manual check. See `docs/decisions/0010/`.
+      #
+      # Pi pins an exact, vulnerable version of minimatch, which `overrides` in
+      # `package.json` replaces. When bumping Pi, check whether the override is
+      # still needed.
       tooling:
         patterns:
           - "*"
