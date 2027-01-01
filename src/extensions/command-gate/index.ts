@@ -13,13 +13,13 @@ import { registerBashTool } from './register-bash.ts'
 /**
  * Additional program names, separated by commas. None are added by default.
  */
-const ALLOWLIST_ENV = 'COMMAND_GATE_ALLOWLIST'
+const ALLOWLIST_ENV = 'KP_PI_COMMAND_GATE_ALLOWLIST'
 /**
  * Comma-separated directory paths to block. Use `none` to disable fencing.
  */
-const FENCE_ENV = 'COMMAND_GATE_FENCE'
+const FENCE_ENV = 'KP_PI_COMMAND_GATE_FENCE'
 /** Working directory override. Defaults to the session's own cwd. */
-const CWD_ENV = 'COMMAND_GATE_CWD'
+const CWD_ENV = 'KP_PI_COMMAND_GATE_CWD'
 
 export default function (pi: ExtensionAPI): void {
   const envAllowlist = process.env[ALLOWLIST_ENV]
