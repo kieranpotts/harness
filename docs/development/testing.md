@@ -1,54 +1,55 @@
 # Testing
 
-Run all the checks before committing:
+Before committing, run the following checks.
 
 ```sh
 make check
 ```
 
-This runs the linter, then the type-checker, then the tests, then the Pi version
-drift check, and stops at the first failure. The
-[`Check`](../../.github/workflows/check.yaml) workflow runs the same script on
-every push and pull request.
+`make check` runs ESLint, type-checking, tests, and the Pi version drift check,
+in that order. It stops at the first failure.
 
-Each check can be run on its own. To pass extra arguments to the underlying
-tool, run the script directly. The checks are also available as `npm run`
-scripts.
+The [check workflow](../../.github/workflows/check.yaml) runs the same script
+on every push and pull request.
 
-| Command          | Script            | Tool                    |
-| ---------------- | ----------------- | ----------------------- |
-| `make lint`      | `./run/lint`      | ESLint                  |
-| `make fix`       | `./run/fix`       | ESLint, with `--fix`    |
-| `make typecheck` | `./run/typecheck` | `tsc --noEmit`          |
-| `make test`      | `./run/test`      | Node's test runner      |
-| `make drift`     | `./run/drift`     | `pi --version`          |
-| `make check`     | `./run/check`     | All but `make fix`      |
+To run an individual check, use the corresponding `make` target. Pass tool
+options with `ARGS`, eg. `make typecheck ARGS=--watch`.
+
+| Command          | Tool                |
+| ---------------- | ------------------- |
+| `make lint`      | ESLint              |
+| `make fix`       | ESLint with `--fix` |
+| `make typecheck` | `tsc --noEmit`      |
+| `make test`      | Node's test runner  |
+| `make drift`     | `pi --version`      |
 
 ## Linting
 
 [ESLint](https://eslint.org) uses the
 [neostandard](https://github.com/neostandard/neostandard) config in
-`eslint.config.js`. Use `make fix` rather than formatting code by hand.
+`eslint.config.js`.
+
+Use `make fix` rather than formatting code by hand.
 
 ## Type-checking
 
 `tsc` checks the types in `src/` and `test/` against the version of Pi pinned in
-`package.json`. It emits nothing.
+`package.json`.
 
 ## Tests
 
 Tests use the [Node.js test runner](https://nodejs.org/api/test.html)
-(`node:test` and `node:assert`), which runs the TypeScript files directly. There
-is no test framework to install, and no build step. See
+(`node:test` and `node:assert`), which runs the TypeScript files directly.
+There is no test framework, and no build step. See
 [ADR 0002](../decisions/0002/README.md).
 
 Test files are in `test/`, mirroring the layout of `src/`, and are named
-`*.test.ts`. They MUST NOT go in `src/`, because the installer copies everything
-in an extension's directory.
+`*.test.ts`. They MUST NOT go in `src/`, because otherwise the installer
+would ship the tests alongside the extension files.
 
 ```sh
-./run/test            # Run all tests once.
-./run/test --watch    # Re-run on change.
+make test                 # Run all tests once.
+make test ARGS=--watch    # Rerun on change.
 ```
 
 ## Pi version drift
@@ -57,21 +58,23 @@ The type-checker and the tests use the version of Pi pinned in `package.json`,
 but the extensions run in the version you have installed. `make drift` fails if
 the two differ.
 
-To fix it, update the pin to the installed version, then run `make check` again:
+To test against the installed version, use the output of `pi --version` as the
+package version. Then rerun `make check`.
 
 ```sh
-npm install --save-dev --save-exact @earendil-works/pi-coding-agent@<version>
+npm install --save-dev --save-exact @earendil-works/pi-coding-agent@"$(pi --version)"
 ```
 
-`role-switcher` mirrors some of Pi's internals, so it also needs a manual check
-against each new version. See [ADR 0006](../decisions/0006/README.md).
+The `role-switcher` extension mirrors some of Pi's internals, so it also needs
+to be kept synchronized with the latest Pi release. See
+[ADR 0006](../decisions/0006/README.md).
 
-The check is skipped if Pi isn't installed, so it does nothing in CI.
+The script skips the drift check when Pi isn't installed, such as in CI.
 
 ## Shell scripts
 
-`make check` doesn't cover the shell scripts. After changing one, run
-[ShellCheck](https://www.shellcheck.net):
+`make check` doesn't cover the shell scripts. After changing a shell script, run
+[ShellCheck](https://www.shellcheck.net) from the repository root.
 
 ```sh
 shellcheck run/check run/drift run/fix run/format run/install run/lint \
@@ -81,7 +84,9 @@ shellcheck run/check run/drift run/fix run/format run/install run/lint \
 ## EditorConfig
 
 The `Lint EditorConfig` workflow checks every file against `.editorconfig`. To
-run the same check locally, install
+run the same check locally, install the
 [editorconfig-checker](https://github.com/editorconfig-checker/editorconfig-checker)
-and run `ec`. Indent sizes aren't checked, because the checker rejects the
-hanging indents used in block comments.
+and run `ec`.
+
+Indent sizes aren't checked, because the checker rejects the hanging indents
+used in block comments.

@@ -8,7 +8,7 @@ repository.
 ## Layout
 
 Each extension lives in its own directory under `src/extensions/`, with an
-`index.ts` entry point. Its tests are in a matching directory under `test/`.
+`index.ts` entry point. Its tests live under `test/extensions/<name>/`.
 
 ```plaintext
 src/
@@ -26,44 +26,44 @@ test/
 ```
 
 Keep `index.ts` thin. Put logic in helper modules, as pure functions where
-possible, so it can be tested without faking Pi's `ExtensionAPI`.
+possible, so extensions can be unit tested without needing to fake Pi's
+`ExtensionAPI`.
 
 An extension MUST NOT import from another extension. Each one is installed on
-its own. See
+its own and MUST NOT depend on any other extensions being installed. See
 [ADR 0001](../decisions/0001/README.md).
 
 ## Adding an extension
 
-The installer discovers extensions from disk. Every directory in
-`src/extensions/` that has an `index.ts` is available to install, and is
-included when `./run/install` is run without arguments. There is no list to add
-it to, so keep unfinished extensions off the default branch.
+`make install` installs every directory under `src/extensions/` that contains
+an `index.ts` file. Keep unfinished extensions off the default branch, so other
+users don't install them.
 
-Start `index.ts` with a doc comment. `./run/install --list` prints its first
-paragraph as the extension's description, so keep that to one short sentence,
-written for users. Leave a blank line before any implementation notes:
+Start `index.ts` with a doc comment. Write one short sentence for users in
+the first paragraph. The installer displays it in `make install ARGS=--list`.
+Separate implementation notes with a blank line.
 
 ```ts
 /**
  * Replaces the default "Working..." status with humorous messages.
  *
- * Notes for maintainers go here, and are not printed.
+ * The installer omits this paragraph from the listing.
  */
 ```
 
-Also add the extension to the list in the root-level
-[`README`](../../README.md).
+Write a `README.md` in the extension directory and link to it from the
+[root README](../../README.md).
 
 ## Trying out changes
 
-Pi runs the installed copy, not the source in this repository. Reinstall the
-extension after each change:
+Pi runs the installed copy. Reinstall the extension after each source change.
+For example, to try changes to `role-switcher`, run the following command.
 
 ```sh
-./run/install <name>
+make install ARGS=role-switcher
 ```
 
-Then use the `/reload` prompt in Pi to load the new copy.
+Then enter `/reload` in Pi to load the new copy.
 
 ## Versioning
 

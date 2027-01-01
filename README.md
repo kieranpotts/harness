@@ -79,15 +79,7 @@ See the [contributing guidelines](./CONTRIBUTING.md).
 
 Copyright © 2020-present Kieran Potts, [MIT license](./LICENSE.txt)
 
-Owain Lewis's [`pi-extensions`][owain-pi-extensions] inspired this project's
-structure. His "funny status" extension was the direct inspiration for
-[`pickling-penguins`](./src/extensions/pickling-penguins/README.md), my first Pi
-extension. The [Pi example extensions][pi-example-extensions] are another useful
-reference point.
-
 [ci-badge]: https://github.com/kieranpotts/pi/actions/workflows/check.yaml/badge.svg
 [ci-workflow]: https://github.com/kieranpotts/pi/actions/workflows/check.yaml
 [genie]: https://github.com/kieranpotts/genie
-[owain-pi-extensions]: https://github.com/owainlewis/pi-extensions/
 [pi]: https://pi.dev/
-[pi-example-extensions]: https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/README.md

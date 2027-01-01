@@ -73,8 +73,12 @@ TypeScript source directly.
   except for style edits and to change their status. To revisit a past decision,
   write a new ADR that supersedes the previous one.
 
-- Read [**committing**](./docs/development/committing.md) for the commit message
-  format, and [**testing**](./docs/development/testing.md) for the checks.
+- Read [**testing**](./docs/development/testing.md) for the checks.
+
+- Follow
+  [**TS-9: Version Control**](https://kieranpotts.com/standards/009/AGENTS.md)
+  for commit messages. The `validate-commit-message` hook and the
+  `validate-commit-messages` workflow check the format.
 
 ## Tools
 

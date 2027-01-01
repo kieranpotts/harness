@@ -1,3 +1,3 @@
 # 📓 Developer documentation
 
-See [CONTRIBUTING](../CONTRIBUTING.md).
+Start at the [contributing guidelines](../CONTRIBUTING.md).
