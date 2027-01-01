@@ -42,3 +42,4 @@ To revisit a past decision, write a new record. Do not edit an old one.
 
 - [0001 Extension installation](./0001-extension-installation/README.md)
 - [0002 Run the TypeScript source directly](./0002-run-typescript-source-directly/README.md)
+- [0003 No versioned releases](./0003-no-versioned-releases/README.md)
