@@ -32,7 +32,7 @@ export interface RoleSettings {
 /** Parsed role and any validation problems. */
 export interface ParsedRole {
   settings: RoleSettings
-  /** The prompt text, with any frontmatter block removed. */
+  /** The prompt text, with any front-matter block removed. */
   body: string
   /** Warnings to show when the user selects the role. */
   problems: string[]
@@ -50,10 +50,10 @@ export function parseRole (text: string): ParsedRole {
     body = parsed.body
   } catch {
     /*
-     * Exclude malformed frontmatter from the prompt when both delimiters
+     * Exclude malformed front-matter from the prompt when both delimiters
      * exist.
      */
-    problems.push('the frontmatter block is not valid YAML, so no settings were applied')
+    problems.push('the front-matter block is not valid YAML, so no settings were applied')
     return { settings: {}, body: stripBlock(text), problems }
   }
 

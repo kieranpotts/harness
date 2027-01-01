@@ -150,7 +150,7 @@ describe('isAllowedProgram', () => {
     })
   }
 
-  it('keeps the hardwired set even when the allowlist is emptied', () => {
+  it('keeps the hardwired set even when the allow-list is emptied', () => {
     const bare = policy({ allowlist: [] })
     assert.equal(isAllowedProgram('ls', bare), true)
     assert.equal(isAllowedProgram('git', bare), false)
@@ -252,7 +252,7 @@ describe('vetCommand — confirm', () => {
     const v = vetCommand('python script.py', policy())
     assert.equal(v.action, 'confirm')
     assert.equal(v.action === 'confirm' ? v.program : '', 'python')
-    assert.match(v.action === 'confirm' ? v.reason : '', /not on allowlist: python/)
+    assert.match(v.action === 'confirm' ? v.reason : '', /not on allow-list: python/)
   })
 
   it('asks about an inline interpreter script, carrying the script through intact', () => {
@@ -261,7 +261,7 @@ describe('vetCommand — confirm', () => {
     assert.deepEqual(v.action === 'confirm' ? v.args : [], ['-e', 'console.log(1)'])
   })
 
-  it('asks about a program dropped from the allowlist', () => {
+  it('asks about a program dropped from the allow-list', () => {
     assert.equal(vetCommand('git push', policy({ allowlist: [] })).action, 'confirm')
   })
 
@@ -281,14 +281,14 @@ describe('vetCommand — confirm', () => {
     assert.equal(vetCommand('cat ../deploy/.env.production', policy()).action, 'confirm')
   })
 
-  it('asks about writing a sensitive file via an allowlisted program', () => {
+  it('asks about writing a sensitive file via an allow-listed program', () => {
     assert.equal(vetCommand('git add .env', policy()).action, 'confirm')
   })
 
   it('gives both reasons when the program is unknown AND a secret is named', () => {
     const v = vetCommand('python3 decrypt.py server.pem', policy())
     assert.equal(v.action, 'confirm')
-    assert.match(v.action === 'confirm' ? v.reason : '', /not on allowlist: python3/)
+    assert.match(v.action === 'confirm' ? v.reason : '', /not on allow-list: python3/)
     assert.match(v.action === 'confirm' ? v.reason : '', /touches sensitive file: server\.pem/)
   })
 
@@ -316,17 +316,17 @@ describe('buildPolicy', () => {
     assert.equal(p.cwd, CWD)
   })
 
-  it('replaces rather than extends the allowlist', () => {
+  it('replaces rather than extends the allow-list', () => {
     const p = buildPolicy('python3,jq', undefined, CWD)
     assert.deepEqual(p.allowlist, ['python3', 'jq'])
   })
 
-  it('trims and drops blanks in the allowlist', () => {
+  it('trims and drops blanks in the allow-list', () => {
     assert.deepEqual(buildPolicy(' a , , b ', undefined, CWD).allowlist, ['a', 'b'])
   })
 
-  it('clears the allowlist when the variable is present but empty', () => {
-    // A blank allowlist makes git and make require approval.
+  it('clears the allow-list when the variable is present but empty', () => {
+    // A blank allow-list makes git and make require approval.
     assert.deepEqual(buildPolicy('', undefined, CWD).allowlist, [])
   })
 

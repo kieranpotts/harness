@@ -40,7 +40,7 @@ TypeScript source directly.
 
 - **`src/roles/<name>.md`** — Bundled roles for `role-switcher`. The installer
   copies these files to `~/.pi/roles/`. Each body supplies the role prompt.
-  Optional YAML frontmatter sets the model, thinking level, and active tools.
+  Optional YAML front-matter sets the model, thinking level, and active tools.
   Keep these files outside `src/extensions/` so the installer doesn't also copy
   them into the extension directory.
 

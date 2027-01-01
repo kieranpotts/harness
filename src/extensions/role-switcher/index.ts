@@ -41,7 +41,7 @@ export default function (pi: ExtensionAPI): void {
     pi.appendEntry<SelectionData>(SELECTION_ENTRY, { role: role ?? null })
   }
 
-  /** Apply frontmatter once so later manual changes take precedence. */
+  /** Apply front-matter once so later manual changes take precedence. */
   const activate = async (
     name: string,
     path: string,

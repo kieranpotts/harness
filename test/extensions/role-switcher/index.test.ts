@@ -372,7 +372,7 @@ describe('applying a role each turn', () => {
   })
 })
 
-describe('role frontmatter', () => {
+describe('role front-matter', () => {
   const withSettings = [
     '---',
     'provider: anthropic',
@@ -396,7 +396,7 @@ describe('role frontmatter', () => {
   })
 
   /* Configuration must not reach the model as instructions. */
-  it('keeps the frontmatter block out of the system prompt', async () => {
+  it('keeps the front-matter block out of the system prompt', async () => {
     await userRole('code-reviewer', withSettings)
     const { hooks, command } = await load()
     const { ctx } = context()
@@ -421,7 +421,7 @@ describe('role frontmatter', () => {
     assert.match(confirmation.message, /tools: read, grep/)
   })
 
-  it('selects the role and warns when part of its frontmatter is unusable', async () => {
+  it('selects the role and warns when part of its front-matter is unusable', async () => {
     await userRole('code-reviewer', '---\nthinking: ludicrous\n---\nYou are a reviewer.')
     const { hooks, command } = await load()
     const { ctx, notes } = context()
@@ -435,7 +435,7 @@ describe('role frontmatter', () => {
     assert.ok(result.systemPrompt.startsWith('You are a reviewer.'))
   })
 
-  it('applies nothing for a role with no frontmatter', async () => {
+  it('applies nothing for a role with no front-matter', async () => {
     await userRole('code-reviewer', 'You are a reviewer.')
     const { command, applied } = await load()
     const { ctx } = context()
@@ -497,8 +497,8 @@ describe('role frontmatter', () => {
     assert.ok(notes.some((n) => n.type === 'warning' && /not in the registry/.test(n.message)))
   })
 
-  /* Only frontmatter edits require another selection. */
-  it('picks up edited frontmatter on re-selection', async () => {
+  /* Only front-matter edits require another selection. */
+  it('picks up edited front-matter on re-selection', async () => {
     await userRole('reviewer', '---\nthinking: low\n---\nBody.')
     const { command, applied } = await load()
     const { ctx } = context()

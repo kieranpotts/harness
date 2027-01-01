@@ -15,10 +15,7 @@
   "editor.wordWrapColumn": 120,
 
   "cSpell.words": [
-    "defence",
-    "frontmatter",
-    "licence",
-    "serialise",
+    "front-matter",
   ],
 
   "[markdown]": {

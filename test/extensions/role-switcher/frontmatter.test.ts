@@ -7,7 +7,7 @@ import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { parseRole } from '../../../src/extensions/role-switcher/frontmatter.ts'
 
-describe('parseRole without frontmatter', () => {
+describe('parseRole without front-matter', () => {
   it('treats the whole file as the prompt', () => {
     const { settings, body, problems } = parseRole('You are a reviewer.')
     assert.deepEqual(settings, {})
@@ -15,14 +15,14 @@ describe('parseRole without frontmatter', () => {
     assert.deepEqual(problems, [])
   })
 
-  /* Roles without frontmatter must retain their original text. */
+  /* Roles without front-matter must retain their original text. */
   it('preserves a multi-line body', () => {
     const text = 'You are a reviewer.\n\nWhat you review for:\n- Correctness\n'
     assert.equal(parseRole(text).body, text)
   })
 })
 
-describe('parseRole with frontmatter', () => {
+describe('parseRole with front-matter', () => {
   const text = [
     '---',
     'provider: anthropic',
@@ -135,7 +135,7 @@ describe('parseRole on malformed input', () => {
   })
 
   it('never throws, whatever it is given', () => {
-    for (const text of ['', '---', '---\n---', '---\n\n---\n', 'no frontmatter', '---\nnull\n---\nB.']) {
+    for (const text of ['', '---', '---\n---', '---\n\n---\n', 'no front-matter', '---\nnull\n---\nB.']) {
       assert.doesNotThrow(() => parseRole(text), `input: ${JSON.stringify(text)}`)
     }
   })

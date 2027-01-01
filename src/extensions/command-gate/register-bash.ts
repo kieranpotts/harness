@@ -100,7 +100,7 @@ async function askUser (
   }
   const title = verdict.sensitive !== undefined
     ? `Allow \`${verdict.program}\`? (touches sensitive file: ${basename(verdict.sensitive)})`
-    : `Allow \`${verdict.program}\`? (not on the command allowlist)`
+    : `Allow \`${verdict.program}\`? (not on the command allow-list)`
   try {
     const approved = await ctx.ui.confirm(
       title,
