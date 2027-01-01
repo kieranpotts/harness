@@ -30,8 +30,8 @@ directly. A test framework is not needed.
 
 **Type-checking** will be a separate check, `tsc --noEmit`.
 
-**Local imports** will need to include the `.ts` extension (Node's type-stripping
-requires this).
+**Local imports** will need to include the `.ts` extension (Node's
+type-stripping requires this).
 
 ## Consequences
 
