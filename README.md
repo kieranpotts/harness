@@ -63,6 +63,9 @@ from this repository and then simply re-run the installer. The
 [changelog](./CHANGELOG.md) summarizes what has changed. Its version numbers
 are only markers in the project's history, not stability guarantees.
 
+The bundled roles for `role-switcher` are installed only if you have no roles in
+`~/.pi/roles/`. Updating doesn't change your existing roles.
+
 You can also copy an extension directory manually. There's no build step.
 
 ```sh

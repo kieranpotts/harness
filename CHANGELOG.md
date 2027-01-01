@@ -35,6 +35,7 @@ points in that history. They carry no promise of stability or support.
   random messages.
 
 - `make install` installs all the extensions, or only the ones you name. It
-  keeps any roles you have already installed, so your edits are safe.
+  installs the bundled roles only if you have no roles in `~/.pi/roles/`, so it
+  never changes or adds to the roles you already have.
 
 - The extensions are tested against Pi 1.12.0.

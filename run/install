@@ -46,7 +46,7 @@ src_dir="${repo_root}/src/extensions"
 # shellcheck disable=SC2034
 pi_extensions_dir="${HOME}/.pi/agent/extensions"
 
-# Install missing role definitions without overwriting local edits.
+# Seed roles are installed only if the user has no roles of their own.
 
 # Read by the sourced helpers in run/inc/fn/.
 # shellcheck disable=SC2034

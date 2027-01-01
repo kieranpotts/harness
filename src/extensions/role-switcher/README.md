@@ -50,8 +50,12 @@ make install ARGS=role-switcher
 ./run/install role-switcher
 ```
 
-Use `/reload` in an existing Pi session. The installer copies the seven roles
-in `src/roles/` to `~/.pi/roles/`, but skips files that already exist there.
+Use `/reload` in an existing Pi session.
+
+The installer copies the seven roles in `src/roles/` to `~/.pi/roles/`, but only
+if that directory has no roles. If it has at least one, the installer leaves the
+directory as it is. To add or restore a bundled role later, copy its file from
+`src/roles/` yourself.
 
 After installing, edit the `provider` and `model` config in each file in
 `~/.pi/roles/`, else delete both lines if you don't want the role to be

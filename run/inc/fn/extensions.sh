@@ -189,10 +189,30 @@ install_named_extensions() {
   print_summary "${success_count}" "${fail_count}"
 }
 
-# install_role_seeds - Copy missing roles to the user's roles directory.
+# has_roles - Test whether the user's roles directory contains any roles.
 #
-# Preserve existing files so reinstalling never discards local edits. To
-# restore a bundled role, move the existing file aside and rerun the installer.
+# A role is any `.md` file directly inside the directory, which matches how
+# `role-switcher` discovers them. Symlinks count, even if they are broken.
+#
+# Returns:
+#   0 if at least one role exists, 1 otherwise.
+#
+has_roles() {
+  local role
+
+  for role in "${pi_roles_dir}"/*.md; do
+    [[ -d "${role}" && ! -L "${role}" ]] && continue
+    # Guard against the glob staying literal when there are no matches.
+    [[ -e "${role}" || -L "${role}" ]] && return 0
+  done
+  return 1
+}
+
+# install_role_seeds - Copy the bundled roles to the user's roles directory.
+#
+# Install the seeds only if the user has no roles. Otherwise, reinstalling would
+# bring back bundled roles that the user has deleted or renamed. To restore a
+# bundled role, copy it from `src/roles/`.
 #
 install_role_seeds() {
   if [[ ! -d "${roles_src_dir}" ]]; then
@@ -200,23 +220,22 @@ install_role_seeds() {
     return 0
   fi
 
+  if has_roles; then
+    print_info "Skipped the bundled roles, because ${pi_roles_dir}/ already has roles."
+    return 0
+  fi
+
   print_info "Installing role definitions..."
   mkdir -p "${pi_roles_dir}"
 
-  local copied=0 kept=0 role name
+  local copied=0 role
   for role in "${roles_src_dir}"/*.md; do
     # Guard against the glob staying literal when the directory has no matches.
     [[ -e "${role}" ]] || continue
 
-    name="$(basename "${role}")"
-    if [[ -e "${pi_roles_dir}/${name}" ]]; then
-      kept=$((kept + 1))
-      continue
-    fi
-
-    cp "${role}" "${pi_roles_dir}/${name}"
+    cp "${role}" "${pi_roles_dir}/"
     copied=$((copied + 1))
   done
 
-  print_success "Roles: ${copied} installed, ${kept} left as-is, in ${pi_roles_dir}/."
+  print_success "Installed ${copied} role(s) to ${pi_roles_dir}/."
 }
