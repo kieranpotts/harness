@@ -59,7 +59,9 @@ after the script name, eg. `./run/install command-gate tool-gate`.
 
 The installer replaces each selected extension directory under
 `~/.pi/agent/extensions/`. To update an extension, pull the latest changes
-from this repository and then simply re-run the installer.
+from this repository and then simply re-run the installer. The
+[changelog](./CHANGELOG.md) summarizes what has changed. Its version numbers
+are only markers in the project's history, not stability guarantees.
 
 You can also copy an extension directory manually. There's no build step.
 

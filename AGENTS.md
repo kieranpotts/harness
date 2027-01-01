@@ -45,7 +45,7 @@ TypeScript source directly.
   them into the extension directory.
 
 - **`run/`** — Development scripts, which include `install`, `lint`, `fix`,
-  `format`, `typecheck`, `test`, `drift`, and `check`.
+  `format`, `typecheck`, `test`, `drift`, `check`, and `version`.
 
 - **`tsconfig.json`** — TypeScript configuration for type-checking with
   `noEmit`, strict mode, NodeNext, and explicit `.ts` imports.
@@ -59,6 +59,10 @@ TypeScript source directly.
 
 - **`.github/workflows/`** — Delivery pipeline configuration.
 
+- **`CHANGELOG.md`** — High-level history of the extensions bundle. The version
+  numbers are a convenience for tracking the project's evolution, and promise
+  nothing about stability or support.
+
 - **`docs/development/`** — Developer documentation.
 
 - **`docs/decisions/`** — Architecture decision records (ADRs).
@@ -66,6 +70,10 @@ TypeScript source directly.
 ## Documentation
 
 - You MUST update an extension's `README.md` when its behavior changes.
+
+- You SHOULD record changes that users of the extensions would notice under
+  `[Unreleased]` in [`CHANGELOG.md`](./CHANGELOG.md). Leave out internal
+  changes.
 
 - [**ADRs**](./docs/decisions/README.md) record why the extensions are designed
   as they are. Read the relevant ones before you change the design of an
@@ -106,6 +114,11 @@ TypeScript source directly.
 
 - **`make format`** — Format Markdown files in place. To format selected
   files, use `make format ARGS="README.md SECURITY.md"`.
+
+- **`make version`** — Tag a new version of the bundle. Interactive. Moves the
+  `CHANGELOG.md` "Unreleased" entries under the new version, commits, and
+  creates an annotated tag, without pushing. Agents MUST NOT run this unless
+  the user asks for it.
 
 - **ShellCheck** — Se the [testing docs](./docs/development/testing.md) for
   instructions to run `shellcheck` on this project.

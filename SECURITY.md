@@ -2,7 +2,8 @@
 
 ## Supported versions
 
-Only the latest commit on the default branch receives security fixes.
+Only the latest commit on the default branch receives security fixes. Tagged
+versions are markers in the project's history, and are not patched.
 To apply a fix, pull the latest changes and reinstall the extensions with
 `make install`.
 

@@ -6,7 +6,7 @@
 # Pass space-separated arguments without interpreting shell syntax or globs.
 export ARGS ?=
 
-.PHONY: install lint fix typecheck test drift check format help
+.PHONY: install lint fix typecheck test drift check format version help
 
 help:
 	@echo "Pass options or names with ARGS, eg. make install ARGS=--list"
@@ -19,6 +19,7 @@ help:
 	@echo "  drift      - Check that the installed version of Pi matches the pinned version"
 	@echo "  check      - Run all checks: lint, type-check, tests, then drift, in sequence"
 	@echo "  format     - Format the Markdown files"
+	@echo "  version    - Tag a new version and update the changelog"
 	@echo "  help       - Show this help message"
 
 install:
@@ -44,3 +45,6 @@ check:
 
 format:
 	@set -f; ./run/format $$ARGS
+
+version:
+	./run/version

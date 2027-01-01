@@ -44,3 +44,4 @@ old record's status to `SUPERSEDED` and link to its replacement.
 - [0006 Define roles as Markdown files that replace the system prompt](./0006/README.md)
 - [0007 Apply a role's settings once, on selection](./0007/README.md)
 - [0008 Replace `bash` with a shell-free command runner](./0008/README.md)
+- [0009 Version the extensions as a bundle](./0009/README.md)

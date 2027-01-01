@@ -67,6 +67,32 @@ Then enter `/reload` in Pi to load the new copy.
 
 ## Versioning
 
-The extensions are not versioned. There are no release tags, version numbers, or
-changelog. The latest commit on the default branch is the only supported state.
-See [ADR 0003](../decisions/0003/README.md).
+The extensions are versioned together, as a bundle. This is only a convenience —
+to track a meaningful, high-level changelog of the project's evolution. A
+version number makes no promise about stability, compatibility, or support.
+The latest commit on the default branch is still the only supported state, and
+`make install` still installs whatever is checked out.
+
+See [ADR 0009](../decisions/0009/README.md).
+
+Record notable changes under `[Unreleased]` in the
+[changelog](../../CHANGELOG.md) as you make them. Write for users of the
+extensions, and leave out internal changes.
+
+To mark a new version, commit all other changes, then run the following command.
+
+```sh
+make version
+```
+
+The script prompts for a version number. It moves the `[Unreleased]` entries
+under a dated heading, commits the changelog, and creates an annotated tag such
+as `v1.2.3`. It doesn't push. Push the commit and the tag when you're ready.
+
+```sh
+git push --follow-tags
+```
+
+The changelog and the Git tags record the version numbers. The `version` field
+in `package.json` is an unused placeholder, because the package is never
+published.

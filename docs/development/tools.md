@@ -15,5 +15,4 @@ make test ARGS=--watch
 make format ARGS="README.md SECURITY.md"
 ```
 
-There are no `build` or `version` targets. Pi runs the TypeScript source
-directly, and the extensions have no versioned releases.
+There is no `build` target. Pi runs the TypeScript source directly.

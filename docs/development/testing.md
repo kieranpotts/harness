@@ -78,7 +78,7 @@ The script skips the drift check when Pi isn't installed, such as in CI.
 
 ```sh
 shellcheck run/check run/drift run/fix run/format run/install run/lint \
-  run/test run/typecheck run/inc/fn/*.sh run/inc/var/*.sh
+  run/test run/typecheck run/version run/inc/fn/*.sh run/inc/var/*.sh
 ```
 
 ## EditorConfig
