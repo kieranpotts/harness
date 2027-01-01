@@ -4,22 +4,17 @@
 
 **Custom extensions for the [Pi coding agent][pi].**
 
-These extensions are for using Pi for at-keyboard AI-assisted software
-development. See also my [Genie][genie] project, which wraps Pi with hardened
-infrastructure — a sandboxed container, a model routing proxy, and a gated MCP
-server — for secure away-from-keyboard agentic loop workflows.
+I use these extensions when I'm at the keyboard working with Pi. For unattended
+workflows, see [Genie][genie], which runs Pi in a sandboxed container with a
+model routing proxy and a gated MCP server.
 
 > [!WARNING]
-> These tools are built for my personal use and they are volatile. They may
-> change, break, or be removed at any time. They carry no support or stability
-> guarantees. You're welcome, of course, to fork this repository and use it as a
-> basis for engineering your own extensions around Pi. But I don't recommend you
-> use these tools as-is.
+> I build these extensions for personal use. They may change, break, or
+> disappear at any time. I don't offer support or guarantee stability.
 
 ## ☑️ Requirements
 
-The only requirement is the [Pi coding agent][pi], installed locally
-and in your `PATH`.
+Install the [Pi coding agent][pi] locally and check that `pi` is on your `PATH`.
 
 ```sh
 npm install -g @earendil-works/pi-coding-agent
@@ -27,106 +22,65 @@ npm install -g @earendil-works/pi-coding-agent
 
 ## 🧭 Usage
 
-This repository packages the following Pi extensions. Click the link to see its
-README, which provides detailed usage instructions.
+Follow each extension's link for usage instructions and limitations.
 
-- [**`command-gate`**](./src/extensions/command-gate/README.md): \
-  Locked-down replacement for Pi's built-in `bash`. No shell is ever invoked, so
-  pipes, redirection, chaining, and substitution are rejected outright.
-  Read-only inspection tools run directly; anything else — `python`, `rm`, a
-  `node -e` one-liner, or any command naming a secret — asks you first and
-  defaults to deny. Closes the route around `tool-gate`, which cannot read a
-  `command` argument.
+- [`command-gate`](./src/extensions/command-gate/README.md) replaces `bash`
+  with a runner that executes one program at a time. It rejects shell control
+  operators and asks before running non-allow-listed programs, or commands that
+  name sensitive files. (The allow-list includes `git` and `make` by default.)
 
-- [**`pickling-penguins`**](./src/extensions/pickling-penguins/README.md): \
-  Cosmetic-only replacement for Pi's "Working..." status line. Just for fun.
+- [`pickling-penguins`](./src/extensions/pickling-penguins/README.md) replaces
+  Pi's "Working..." status with random messages such as "Pickling penguins...".
 
-- [**`tool-gate`**](./src/extensions/tool-gate/README.md): \
-  Interactive, default-deny confirmation before any mutating tool call or any
-  call touching a sensitive file (secrets, key material). Built for eyes-on,
-  at-keyboard use — no logging, the dialog itself is the record. See
-  [`genie`][genie] for the away-from-keyboard, unattended counterpart.
+- [`role-switcher`](./src/extensions/role-switcher/README.md) adds a `/role`
+  menu for switching system prompts. Choose from seven roles or write your own
+  in Markdown. Roles can also set the model, thinking level, and active tools.
 
-- [**`role-switcher`**](./src/extensions/role-switcher/README.md): \
-  Swaps Pi's system prompt for a named role — `product-manager`,
-  `software-architect`, `code-reviewer`, and so on — from a `/role` menu,
-  mid-session and with no restart. Roles are discovered as `<name>.md` files in
-  `~/.pi/roles/` and `.pi/roles/`, so adding one is dropping in a Markdown file.
-  Seven are shipped and installed for you. The project's `AGENTS.md`, skills,
-  and tool list all survive the swap. A role can also declare the model,
-  thinking level, and tool set it wants in YAML frontmatter — the shipped
-  analysis roles use it to go read-only.
+- [`tool-gate`](./src/extensions/tool-gate/README.md) prompts the user before
+  making calls to dangerous built-in tools such as `write` and `edit`, or calls
+  that name sensitive files in path arguments.
 
-An install script is provided to automate the installation of these extensions
-into Pi. First, make the script executable:
+## Installing and updating
 
-```sh
-chmod +x run/install
-```
+From the repository root, run `make install` to install all four extensions.
+The installer requires Bash. To select individual extensions to install, or to
+pass other options, use `ARGS`.
 
-Then run the script from the root of this repository:
+| Command                                      | Effect                                       |
+| -------------------------------------------- | -------------------------------------------- |
+| `make install`                               | Install all available extensions.            |
+| `make install ARGS=role-switcher`            | Install one extension and its bundled roles. |
+| `make install ARGS="command-gate tool-gate"` | Install both gates.                          |
+| `make install ARGS=--list`                   | List available extensions (`-l`).            |
+| `make install ARGS=--help`                   | Show installer help (`-h`).                  |
 
-```sh
-./run/install
-```
+If Make is unavailable, call `./run/install` directly. Pass names or options
+after the script name, eg. `./run/install command-gate tool-gate`.
 
-The available options are:
+The installer replaces each selected extension directory under
+`~/.pi/agent/extensions/`. To update an extension, pull the latest changes
+from this repository and then simply re-run the installer.
 
-| Invocation              | Effect                                |
-| ----------------------- | ------------------------------------- |
-| `./run/install`         | Install all available extensions.     |
-| `./run/install <name>…` | Install one or more named extensions. |
-| `./run/install -l`      | List available extensions and exit.   |
-| `./run/install --list`  | Same as `-l`.                         |
-| `./run/install -h`      | Show usage help and exit.             |
-| `./run/install --help`  | Same as `-h`.                         |
-
-Examples:
+You can also copy an extension directory manually. There's no build step.
 
 ```sh
-./run/install                             # Install all extensions.
-./run/install command-gate                # Install the command gate only.
-./run/install pickling-penguins           # Install the picking penguins extension only.
-./run/install tool-gate                   # Install the tool gate only.
-./run/install role-switcher               # Install the role switcher, and seed ~/.pi/roles/.
-./run/install --list                      # See what's available to install.
+mkdir -p ~/.pi/agent/extensions
+cp -R src/extensions/pickling-penguins ~/.pi/agent/extensions/
 ```
 
-Installing `role-switcher` also copies this repository's role definitions from
-`src/roles/` to `~/.pi/roles/`, where the extension discovers them. Those are
-seeds: a role you have already edited is left alone rather than overwritten.
-
-The same script can be used to update the installed extensions to the latest
-versions in this repository.
-
-Alternatively, you can manually install extensions simply by copying them over.
-There is no build step.
-
-```sh
-cp -R src/extensions/pickling-penguins ~/.pi/agent/extensions/pickling-penguins
-```
-
-New and updated extensions will be loaded next time you run `pi`. If you're
-already in Pi, use the `/reload` prompt to reload all extensions, skills, etc.:
-
-```sh
-/reload
-```
-
-> [!TIP]
-> `/reload` is a useful for hot-reloading extensions during their development.
+Pi loads new and updated extensions the next time it starts. To load them
+in the current session, enter `/reload` into Pi's prompt.
 
 ## 📓 Developer documentation
 
 See the [contributing guidelines](./CONTRIBUTING.md).
 
------
+---
 
 Copyright © 2020-present Kieran Potts, [MIT license](./LICENSE.txt)
 
-Acknowledgements: The structure of this project was inspired by Owain Lewis's
-[`pi-extensions`][owain-pi-extensions]. Owain's "funny status" extension was the
-direct inspiration for
+Owain Lewis's [`pi-extensions`][owain-pi-extensions] inspired this project's
+structure. His "funny status" extension was the direct inspiration for
 [`pickling-penguins`](./src/extensions/pickling-penguins/README.md), my first Pi
 extension. The [Pi example extensions][pi-example-extensions] are another useful
 reference point.

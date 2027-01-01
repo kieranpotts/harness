@@ -1,12 +1,12 @@
 # Pi
 
 Personal and experimental extensions for the [Pi coding agent](https://pi.dev).
-Each extension is a TypeScript module that hooks into Pi's lifecycle events.
+Each extension uses Pi's TypeScript API to register tools, commands, or event
+handlers.
 
-Extensions live under `src/extensions/<name>/` and are installed into Pi's
-extensions directory (`~/.pi/agent/extensions/`) by `run/install`, which copies
-each extension directory verbatim. Pi runs the source TypeScript directly –
-there is no build step.
+`make install` copies each directory from `src/extensions/` to
+`~/.pi/agent/extensions/`. There's no build step, because Pi runs the
+TypeScript source directly.
 
 > [!IMPORTANT]
 > The capitalized words REQUIRED, MUST, MUST NOT, RECOMMENDED, SHOULD,
@@ -15,13 +15,13 @@ there is no build step.
 
 ## Tech stack
 
-- **TypeScript**, run directly by Pi and by Node's native type stripping – no
-  compile or bundling step. Type checking is a separate gate (`tsc --noEmit`).
+- **TypeScript** — Pi runs the source directly. Node.js uses native type
+  stripping for tests. Type-check separately with `tsc --noEmit`.
 
 - **Node.js 22.18+** for the tooling and the built-in test runner.
 
 - **ESLint** with [**neostandard**](https://github.com/neostandard/neostandard)
-  style enforced.
+  style rules.
 
 - **Bash** for the `run/` scripts, with **ShellCheck** for static analysis.
 
@@ -31,35 +31,33 @@ there is no build step.
 
 - **`src/extensions/<name>/index.ts`** — An extension's entry point, with a
   default-exported factory `(pi: ExtensionAPI) => void`. Helper modules
-  (eg. `messages.ts`) sit alongside it and are imported with explicit
-  `.ts` extensions.
+  (eg. `messages.ts`) sit alongside th index and MUST BE imported with explicit
+  `.ts` extensions (this is a requirement of Node's type-stripping).
 
-- **`test/extensions/<name>/`** — Tests for the Node test runner, mirroring the
-  `src/extensions/` layout (`*.test.ts`). Kept out of `src/` so the installer
-  never ships them.
+- **`test/extensions/<name>/`** — Node.js tests (`*.test.ts`) mirror the
+  `src/extensions/` layout. Keep tests outside `src/` to exclude them from
+  installation.
 
-- **`src/roles/<name>.md`** — Seed role definitions for `role-switcher`, copied
-  to `~/.pi/roles/` by `run/install`. Data, not code. Each file's body becomes
-  a system prompt verbatim, optionally preceded by a YAML frontmatter block
-  declaring model, thinking level, and tools. Deliberately kept outside of
-  `src/extensions/` — the installer copies an extension directory wholesale,
-  so seeds kept there would ship into `~/.pi/agent/extensions/` as dead weight.
+- **`src/roles/<name>.md`** — Bundled roles for `role-switcher`. The installer
+  copies these files to `~/.pi/roles/`. Each body supplies the role prompt.
+  Optional YAML frontmatter sets the model, thinking level, and active tools.
+  Keep these files outside `src/extensions/` so the installer doesn't also copy
+  them into the extension directory.
 
-- **`run/`** — Dev scripts: `install`, `lint`, `fix`, `format`, `typecheck`,
-  `test`, `drift`, and `check`.
+- **`run/`** — Development scripts, which include `install`, `lint`, `fix`,
+  `format`, `typecheck`, `test`, `drift`, and `check`.
 
-- **`tsconfig.json`** — TypeScript config for the `noEmit` type-check (NodeNext,
-  strict, `.ts` import extensions allowed). Not a build config.
+- **`tsconfig.json`** — TypeScript configuration for type-checking with
+  `noEmit`, strict mode, NodeNext, and explicit `.ts` imports.
 
-- **`run/inc/fn/`** — Shared shell helpers (status printers, banners, extension
-  install and list helpers).
+- **`run/inc/fn/`** — Shared shell helpers.
 
-- **`run/inc/var/`** — Shared shell variables (ANSI codes).
+- **`run/inc/var/`** — Shared shell variables.
 
-- **`eslint.config.js`**, **`package.json`** — Lint configuration and the `npm`
-  script aliases.
+- **`eslint.config.js`** — Lint configuration. **`package.json`** defined some
+  `npm` script aliases.
 
-- **`.github/workflows/`** — CI workflows.
+- **`.github/workflows/`** — Delivery pipeline configuration.
 
 - **`docs/development/`** — Developer documentation.
 
@@ -67,48 +65,46 @@ there is no build step.
 
 ## Documentation
 
-- Each extension has a `README.md` in its own directory. It is the user
-  documentation, and it MUST be updated when the extension's behavior changes.
+- You MUST update an extension's `README.md` when its behavior changes.
 
 - [**ADRs**](./docs/decisions/README.md) record why the extensions are designed
   as they are. Read the relevant ones before you change the design of an
-  extension or the installer. Merged ADRs are immutable. To change a decision,
-  write a new ADR.
+  existing extension or the installer. Merged ADRs MUST be treated as immutable,
+  except for style edits and to change their status. To revisit a past decision,
+  write a new ADR that supersedes the previous one.
 
-- Use [**committing**](./docs/development/committing.md) for the commit message
+- Read [**committing**](./docs/development/committing.md) for the commit message
   format, and [**testing**](./docs/development/testing.md) for the checks.
 
 ## Tools
 
-- **`make install`** — Install all extensions into `~/.pi/agent/extensions/`. To
-  install named extensions, or to use `--list` or `--help`, run
-  `./run/install [name…]` directly.
+- **`make install`** — Install all extensions into `~/.pi/agent/extensions/`.
+  Use `make install ARGS=--list` to see available extensions, or
+  `make install ARGS="command-gate tool-gate"` to install selected ones.
 
 - **`make lint`** — Lint with ESLint.
 
 - **`make fix`** — Auto-fix lint problems with ESLint.
 
-- **`make typecheck`** — Type-check with `tsc --noEmit`. To forward extra args,
-  eg. `--watch`, run `./run/typecheck` directly.
+- **`make typecheck`** — Type-check with `tsc --noEmit`. Use
+  `make typecheck ARGS=--watch` to check again when files change.
 
-- **`make test`** — Run the test suite. To forward extra args to `node --test`,
-  eg. `--watch`, run `./run/test` directly.
+- **`make test`** — Run the test suite. Use `make test ARGS=--watch` to
+  rerun tests when files change.
 
 - **`make drift`** — Check that the installed version of Pi matches the version
-  pinned in `package.json`. Skipped if Pi is not installed, eg. in CI.
+  pinned in `package.json` (which is used in tests). Run this before tests, to
+  ensure the tests validate behavior in the latest installed version of Pi.
+  Skip where Pi is not installed, eg. in CI.
 
-- **`make check`** — Run the linter, then the type-check, then the tests, then
-  the drift check. CI runs the same script, and this is the command to run
-  before committing.
+- **`make check`** — Run linting, type-checking, tests, and the drift check in
+  order. CI runs this, too.
 
-- **`shellcheck run/install run/lint run/fix run/format run/test run/drift run/check run/typecheck run/inc/**/*.sh`**
-  — Lint the shell scripts.
+- **`make format`** — Format Markdown files in place. To format selected
+  files, use `make format ARGS="README.md SECURITY.md"`.
 
-- **`make format`** — Format the Markdown files, in place. To format only some
-  files, run `./run/format <file>...` directly.
-
-The `lint`, `fix`, `typecheck`, `test`, `drift`, and `check` scripts are also
-exposed as `npm run` aliases.
+- **ShellCheck** — Se the [testing docs](./docs/development/testing.md) for
+  instructions to run `shellcheck` on this project.
 
 ## Rules
 
@@ -117,33 +113,31 @@ exposed as `npm run` aliases.
   `(pi: ExtensionAPI) => void`.
 
 - MUST import Pi's types from `@earendil-works/pi-coding-agent`, and import
-  local helper modules with their explicit `.ts` extension – both Pi and Node's
-  type stripping require it.
+  local helper modules with their explicit `.ts` extension. Pi and Node both
+  require the file extension.
 
 - MUST open each extension's `index.ts` with a doc comment (`/** … */`) whose
   first paragraph is a short, user-facing summary of the extension. The
-  installer discovers extensions from `src/extensions/`, and `--list` prints
-  this paragraph as the description. No other registration is needed.
+  installer discovers extensions from `src/extensions/`, and
+  `./run/install --list` prints the opening paragraph as the extensions'
+  description.
 
 - MUST keep tests under `test/extensions/<name>/`, mirroring the
-  `src/extensions/` layout, and never inside `src/`, because `run/install`
-  copies each extension directory verbatim and would otherwise ship them.
+  `src/extensions/` layout, and never inside `src/` — because `make install`
+  copies each extension directory verbatim and so would ship the tests.
 
 - MUST NOT import from one extension into another. Each is installed on its own.
-  Where two need the same code, duplicate it and add a test that the copies
-  match.
+  If two extensions need the same code, duplicate it and test that the copies
+  match. Write tests to catch drift in behavior between extensions with shared
+  logic.
 
-- MUST run `make format` and `make check`, and get a clean pass, before
-  committing. CI runs `check` on every push and pull request.
+- MUST run `make format` and `make check` before committing. Both commands must
+  pass. CI runs `check` on every push and pull request.
 
-- SHOULD avoid `as never` / `as any` at the `registerTool` and event-handler
-  seams. Where Pi's types expect a TypeBox `TSchema` but a plain JSON Schema is
-  passed at runtime, an escape hatch is sometimes unavoidable. Keep it to the
-  single seam, comment why, and never use it to silence a genuine type error
-  in the surrounding logic.
-
-- MUST conform to the neostandard style enforced by ESLint. Run `make fix`
-  rather than formatting by hand.
+- SHOULD avoid `as never` and `as any` when registering tools and event
+  handlers. If Pi expects a TypeBox `TSchema` but accepts plain JSON Schema
+  at runtime, limit any necessary cast to that API call and explain why.
+  Never use a cast to hide a type error in the surrounding logic.
 
 - MUST keep the `run/` shell scripts strict (`set -euo pipefail`) and passing
   ShellCheck.
@@ -152,19 +146,20 @@ exposed as `npm run` aliases.
   can be unit-tested without faking the `ExtensionAPI`.
 
 - MUST hard-wrap Markdown at 80 columns, except for tables and long URLs.
-  `make format` does this.
+  `make format` does this automatically.
 
 - The root [`README`](./README.md) is for _users_ of the extensions. Material
-  for developers and maintainers MUST NOT be included there. It belongs in
-  [`docs/development/`](./docs/development/README.md).
+  for developers and maintainers MUST NOT be included there — that belongs in
+  [`docs/development/`](./docs/development/README.md), with the root-level
+  [`CONTRIBUTING`](./CONTRIBUTING.md) file being the entry point.
 
 - Agents SHOULD use `tmp/` at the repository root as their scratchpad. Create
-  the directory as needed. Git ignores its contents.
+  the directory as needed. Git ignores it.
 
 ## References
 
 The following technical standards (TS) govern this project. Fetch and ingest
-the relevant standards as-and-when required for the task at hand.
+the relevant standards as needed.
 
 - [**TS-9: Version Control**](https://kieranpotts.com/standards/009/AGENTS.md)
 - [**TS-26: Technical Writing Style Guide**](https://kieranpotts.com/standards/026/AGENTS.md)

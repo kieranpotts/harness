@@ -2,21 +2,18 @@
 
 ## Supported versions
 
-The extensions are not versioned. Security fixes are made only to the latest
-commit on the default branch. To get a fix, pull the latest changes and
-reinstall with `./run/install`.
+Only the latest commit on the default branch receives security fixes.
+To apply a fix, pull the latest changes and reinstall the extensions with
+`make install`.
 
 ## Reporting a vulnerability
 
-Please do not report security vulnerabilities through public GitHub issues,
-discussions, or pull requests. Public disclosure before a fix is available puts
-every user of this project at risk.
+Report vulnerabilities privately. On this repository's **Security** tab,
+choose **Report a vulnerability**. Avoid public issues, discussions, and
+pull requests until a fix is available.
 
-Instead, use GitHub's private vulnerability reporting: go to the **Security**
-tab of this repository and choose **Report a vulnerability**.
-
-Include as much of the following as you can. It all helps to triage the report
-more quickly.
+Include as much of the following information as you can to help reproduce
+and assess the issue.
 
 - The type of issue, the commit in which you found it, and your version of Pi.
 - The paths of the affected source files.
