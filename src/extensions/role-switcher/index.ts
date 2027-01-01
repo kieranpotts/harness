@@ -190,9 +190,6 @@ function describeSettings (settings: RoleSettings): string {
   if (settings.thinking !== undefined) {
     parts.push(`thinking: ${settings.thinking}`)
   }
-  if (settings.tools !== undefined) {
-    parts.push(settings.tools.length === 0 ? 'no tools' : `tools: ${settings.tools.join(', ')}`)
-  }
   return parts.join('; ')
 }
 

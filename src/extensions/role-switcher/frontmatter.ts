@@ -25,8 +25,6 @@ export interface RoleSettings {
   model?: string
   /** Thinking level to switch to. */
   thinking?: ThinkingLevel
-  /** Replace the active tool set. An empty list disables all tools. */
-  tools?: string[]
 }
 
 /** Parsed role and any validation problems. */
@@ -88,15 +86,6 @@ function readSettings (frontmatter: Record<string, unknown>, problems: string[])
     }
   }
 
-  if (frontmatter.tools !== undefined) {
-    const tools = readStringArray(frontmatter.tools)
-    if (tools === undefined) {
-      problems.push('`tools` must be a list of tool names')
-    } else {
-      settings.tools = tools
-    }
-  }
-
   return settings
 }
 
@@ -110,18 +99,6 @@ function readString (value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined
   const trimmed = value.trim()
   return trimmed.length > 0 ? trimmed : undefined
-}
-
-/** Accept an empty list, but reject the whole list if any name is invalid. */
-function readStringArray (value: unknown): string[] | undefined {
-  if (!Array.isArray(value)) return undefined
-  const strings: string[] = []
-  for (const entry of value) {
-    const name = readString(entry)
-    if (name === undefined) return undefined
-    strings.push(name)
-  }
-  return strings
 }
 
 /**

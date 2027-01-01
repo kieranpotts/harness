@@ -11,15 +11,12 @@ import type { RoleSettings } from '../../../src/extensions/role-switcher/frontma
 /** Calls recorded by the stub, in order. */
 interface Recorded {
   calls: string[]
-  tools?: string[]
   thinking?: string
   model?: string
 }
 
-/** Stub the four Pi methods used to apply settings. */
+/** Stub the Pi methods used to apply settings. */
 function host (options: {
-  knownTools?: string[]
-  hiddenTools?: string[]
   modelFound?: boolean
   modelApplied?: boolean
   throwOn?: string
@@ -27,16 +24,6 @@ function host (options: {
   const recorded: Recorded = { calls: [] }
 
   const pi = {
-    getAllTools: () => {
-      if (options.throwOn === 'getAllTools') throw new Error('registry unavailable')
-      return (options.knownTools ?? ['read', 'bash', 'edit', 'write', 'grep', 'find', 'ls'])
-        .map((name) => ({ name, exposure: options.hiddenTools?.includes(name) ? 'hidden' : 'direct' }))
-    },
-    setActiveTools: (names: string[]) => {
-      if (options.throwOn === 'setActiveTools') throw new Error('tools rejected')
-      recorded.calls.push('setActiveTools')
-      recorded.tools = names
-    },
     setModel: async (model: { id: string }) => {
       if (options.throwOn === 'setModel') throw new Error('model rejected')
       recorded.calls.push('setModel')
@@ -70,16 +57,6 @@ async function apply (settings: RoleSettings, options: Parameters<typeof host>[0
 }
 
 describe('applyRoleSettings', () => {
-  /* Pi ignores hidden tools, so a list of only those would disable every tool. */
-  it('treats hidden tools as unknown', async () => {
-    const some = await apply({ tools: ['read', 'bash'] }, { hiddenTools: ['bash'] })
-    assert.deepEqual(some.recorded.tools, ['read'])
-    assert.match(some.problems.join(), /unknown tools ignored: bash/)
-
-    const none = await apply({ tools: ['bash'] }, { hiddenTools: ['bash'] })
-    assert.deepEqual(none.recorded.calls, [])
-  })
-
   it('does nothing, and reports nothing, for a role that declares nothing', async () => {
     const { problems, recorded } = await apply({})
     assert.deepEqual(recorded.calls, [])
@@ -149,59 +126,11 @@ describe('ordering', () => {
     assert.deepEqual(recorded.calls, ['setModel', 'setThinkingLevel'])
   })
 
-  it('still applies thinking and tools when the model could not be resolved', async () => {
+  it('still applies the thinking level when the model could not be resolved', async () => {
     const { recorded } = await apply(
-      { provider: 'a', model: 'm', thinking: 'low', tools: ['read'] },
+      { provider: 'a', model: 'm', thinking: 'low' },
       { modelFound: false }
     )
     assert.equal(recorded.thinking, 'low')
-    assert.deepEqual(recorded.tools, ['read'])
-  })
-})
-
-describe('applying tools', () => {
-  it('replaces the active set with the named tools', async () => {
-    const { recorded, problems } = await apply({ tools: ['read', 'grep'] })
-    assert.deepEqual(recorded.tools, ['read', 'grep'])
-    assert.deepEqual(problems, [])
-  })
-
-  /* Pi silently drops unknown names, so the extension must warn the user. */
-  it('applies the names it recognizes and reports the rest', async () => {
-    const { recorded, problems } = await apply({ tools: ['read', 'telepathy'] })
-    assert.deepEqual(recorded.tools, ['read'])
-    assert.equal(problems.length, 1)
-    assert.match(problems[0]!, /unknown tools ignored: telepathy/)
-  })
-
-  /*
-   * A mismatch between built-in and MCP tool names must not disable every
-   * tool.
-   */
-  it('leaves the tool set alone when nothing in the list exists here', async () => {
-    const { recorded, problems } = await apply(
-      { tools: ['read', 'grep'] },
-      { knownTools: ['mcp_read_file', 'mcp_write_file'] }
-    )
-    assert.equal(recorded.calls.includes('setActiveTools'), false, 'must not disable everything')
-    assert.equal(recorded.tools, undefined)
-    assert.match(problems[0]!, /none of these tools exist here/)
-  })
-
-  /* An explicit empty list deliberately disables all tools. */
-  it('disables every tool for an explicitly empty list', async () => {
-    const { recorded, problems } = await apply({ tools: [] })
-    assert.deepEqual(recorded.tools, [])
-    assert.deepEqual(problems, [])
-  })
-
-  it('reports rather than propagates an unreadable tool registry', async () => {
-    const { problems } = await apply({ tools: ['read'] }, { throwOn: 'getAllTools' })
-    assert.match(problems[0]!, /could not read the tool registry/)
-  })
-
-  it('reports rather than propagates a rejected tool set', async () => {
-    const { problems } = await apply({ tools: ['read'] }, { throwOn: 'setActiveTools' })
-    assert.match(problems.at(-1)!, /could not set tools/)
   })
 })

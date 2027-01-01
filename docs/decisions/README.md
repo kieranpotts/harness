@@ -46,3 +46,4 @@ old record's status to `SUPERSEDED` and link to its replacement.
 - [0008 Replace `bash` with a shell-free command runner](./0008/README.md)
 - [0009 Version the extensions as a bundle](./0009/README.md)
 - [0010 Let Pi build the system prompt for a role](./0010/README.md)
+- [0011 Keep tool selection out of roles](./0011/README.md)

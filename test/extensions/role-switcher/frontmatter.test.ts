@@ -28,7 +28,6 @@ describe('parseRole with front-matter', () => {
     'provider: anthropic',
     'model: claude-sonnet-5',
     'thinking: high',
-    'tools: [read, grep]',
     '---',
     'You are a reviewer.',
   ].join('\n')
@@ -39,7 +38,6 @@ describe('parseRole with front-matter', () => {
       provider: 'anthropic',
       model: 'claude-sonnet-5',
       thinking: 'high',
-      tools: ['read', 'grep'],
     })
   })
 
@@ -55,15 +53,18 @@ describe('parseRole with front-matter', () => {
     assert.deepEqual(parseRole(text).problems, [])
   })
 
-  it('accepts block-style YAML lists too', () => {
-    const block = '---\ntools:\n  - read\n  - grep\n---\nBody.'
-    assert.deepEqual(parseRole(block).settings.tools, ['read', 'grep'])
-  })
-
   it('ignores keys it does not know', () => {
     const { settings, problems } = parseRole('---\nnotes: whatever\ncolour: blue\n---\nBody.')
     assert.deepEqual(settings, {})
     assert.deepEqual(problems, [], 'unknown keys are how a file carries notes')
+  })
+
+  /* Roles don't control tools, but older role files may still list them. */
+  it('ignores a leftover tools list', () => {
+    const { settings, body, problems } = parseRole('---\nthinking: high\ntools: [read, grep]\n---\nBody.')
+    assert.deepEqual(settings, { thinking: 'high' })
+    assert.equal(body, 'Body.')
+    assert.deepEqual(problems, [])
   })
 })
 
@@ -92,21 +93,6 @@ describe('parseRole validation', () => {
     for (const level of ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']) {
       assert.equal(parseRole(`---\nthinking: ${level}\n---\nB.`).settings.thinking, level)
     }
-  })
-
-  it('rejects a tools value that is not a list of names', () => {
-    for (const value of ['read', '{ a: b }', '[1, 2]']) {
-      const { settings, problems } = parseRole(`---\ntools: ${value}\n---\nBody.`)
-      assert.equal('tools' in settings, false, `tools: ${value}`)
-      assert.match(problems[0]!, /tools/)
-    }
-  })
-
-  /* An empty list explicitly disables all tools. */
-  it('keeps an explicitly empty tools list as empty', () => {
-    const { settings, problems } = parseRole('---\ntools: []\n---\nBody.')
-    assert.deepEqual(settings.tools, [])
-    assert.deepEqual(problems, [])
   })
 
   it('trims surrounding whitespace from values', () => {

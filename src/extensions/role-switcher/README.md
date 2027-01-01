@@ -65,22 +65,22 @@ associated with any particular model.
 | `/role <name>` | Select a role by name. Press Tab to complete the name.    |
 | `/role none`   | Clear the role, reverting to Pi's built-in system prompt. |
 
-Press Esc to keep the current role. Clearing a role leaves its model, thinking
-level, and tools in place.
+Press Esc to keep the current role. Clearing a role leaves its model and
+thinking level in place.
 
 ## Defining a role
 
 Create a Markdown file in either directory listed below. The filename without
 `.md` extension is the role name, and the body supplies its system prompt.
 
-For example, save the following as `code-reviewer.md` to define a reviewer with
-read-only tools.
+For example, save the following as `code-reviewer.md` to define a reviewer
+that thinks harder.
 
 The YAML front-matter is optional.
 
 ```markdown
 ---
-tools: [read, grep, find, ls]
+thinking: high
 ---
 
 You are a meticulous code reviewer.
@@ -106,7 +106,6 @@ switching roles.
 
 | Key        | Example                         | Effect                                                                              |
 |------------|---------------------------------|-------------------------------------------------------------------------------------|
-| `tools`    | `tools: [read, grep, find, ls]` | Replaces the active tool set.                                                       |
 | `thinking` | `thinking: high`                | Sets the thinking level: `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`. |
 | `provider` | `provider: anthropic`           | Switches model provider. Requires `model` to be set, too.                           |
 | `model`    | `model: claude-sonnet-5`        | Switches models. Requires `provider` to be set, too.                                |
@@ -114,10 +113,6 @@ switching roles.
 The extension ignores unknown values. It warns about problems such as an
 invalid thinking level or a missing provider, but still goes ahead and activates
 the role's system prompt.
-
-For the tools list, use the exact names of tools registered in your session. If
-only some of the tool names are recognized, it will enable those and warn you
-about the rest. `tools: []` explicitly disables all tools.
 
 Model and thinking settings last for the current session, and Pi restores them
 when you resume it. They don't change your defaults for new sessions.
@@ -135,10 +130,6 @@ to reapply those settings.
   leaves the original prompt in place and sends the new role as an update. The
   model is told that the role has changed, but it can still see the old one. To
   give the model only one identity, select a role before your first message.
-
-- **The tool list can be one message behind.** If another extension turns on a
-  tool as you send a message, the role's prompt doesn't list that tool, or
-  include its rules, until your next message. The model can still use the tool.
 
 - **It needs a recent version of Pi.** The extension is tested with the version
   of Pi pinned in this repository's `package.json`. Older versions may ignore

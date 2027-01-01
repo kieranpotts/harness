@@ -23,7 +23,6 @@ interface CommandOptions {
 /** Settings applied by the extension, in order. */
 interface Applied {
   calls: string[]
-  tools?: string[]
   thinking?: string
   model?: string
 }
@@ -61,7 +60,7 @@ afterEach(async () => {
 /**
  * Stub the settings methods so tests never change a running agent.
  */
-async function load (knownTools = ['read', 'bash', 'edit', 'write', 'grep', 'find', 'ls']): Promise<Harness> {
+async function load (): Promise<Harness> {
   const hooks = new Map<string, Handler>()
   const entries: Array<{ customType: string, data: unknown }> = []
   const applied: Applied = { calls: [] }
@@ -73,11 +72,6 @@ async function load (knownTools = ['read', 'bash', 'edit', 'write', 'grep', 'fin
     on: (event: string, handler: Handler) => { hooks.set(event, handler) },
     registerCommand: (_name: string, options: CommandOptions) => { command = options },
     appendEntry: (customType: string, data: unknown) => { entries.push({ customType, data }) },
-    getAllTools: () => knownTools.map((name) => ({ name })),
-    setActiveTools: (names: string[]) => {
-      applied.calls.push('setActiveTools')
-      applied.tools = names
-    },
     setModel: async (model: { id: string }) => {
       applied.calls.push('setModel')
       applied.model = model.id
@@ -379,7 +373,6 @@ describe('role front-matter', () => {
     'provider: anthropic',
     'model: claude-sonnet-5',
     'thinking: high',
-    'tools: [read, grep]',
     '---',
     'You are a meticulous code reviewer.',
   ].join('\n')
@@ -393,7 +386,6 @@ describe('role front-matter', () => {
 
     assert.equal(applied.model, 'claude-sonnet-5')
     assert.equal(applied.thinking, 'high')
-    assert.deepEqual(applied.tools, ['read', 'grep'])
   })
 
   /* Configuration must not reach the model as instructions. */
@@ -419,7 +411,6 @@ describe('role front-matter', () => {
     const confirmation = notes.find((n) => n.type === 'info')!
     assert.match(confirmation.message, /anthropic\/claude-sonnet-5/)
     assert.match(confirmation.message, /thinking: high/)
-    assert.match(confirmation.message, /tools: read, grep/)
   })
 
   it('selects the role and warns when part of its front-matter is unusable', async () => {
@@ -446,10 +437,7 @@ describe('role front-matter', () => {
     assert.deepEqual(applied.calls, [])
   })
 
-  /*
-   * Applying settings every turn would override manual changes and invalidate
-   * the tool list used to compose the prompt.
-   */
+  /* Applying settings every turn would override manual changes. */
   it('does not re-apply settings on every turn', async () => {
     await userRole('code-reviewer', withSettings)
     const { hooks, command, applied } = await load()
@@ -475,17 +463,6 @@ describe('role front-matter', () => {
 
     assert.deepEqual(applied.calls, afterSelect, 'clearing must not restore anything')
     assert.equal(applied.model, 'claude-sonnet-5')
-  })
-
-  it('warns without disabling every tool when no declared tool exists here', async () => {
-    await userRole('reviewer', '---\ntools: [read, grep]\n---\nBody.')
-    const { command, applied } = await load(['mcp_read_file'])
-    const { ctx, notes } = context()
-
-    await command.handler('reviewer', ctx)
-
-    assert.equal(applied.tools, undefined)
-    assert.ok(notes.some((n) => n.type === 'warning' && /none of these tools/.test(n.message)))
   })
 
   it('reports a model the registry cannot resolve', async () => {

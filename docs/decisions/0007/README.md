@@ -7,7 +7,9 @@
 
 ## Status
 
-ACCEPTED
+SUPERSEDED
+
+Superseded by [0011](../0011/README.md).
 
 ## Context
 

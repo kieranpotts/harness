@@ -2,21 +2,20 @@
  * Apply role settings when the user selects a role, before the next turn.
  *
  * Pi checks model credentials before `before_agent_start`. Changing models in
- * that hook would bypass the check. Changing tools there would rebuild the
- * base prompt after Pi had already passed the old tool list to the hook. See
- * `dist/core/agent-session.js`.
+ * that hook would bypass the check. See `dist/core/agent-session.js`.
  *
  * Model and thinking changes last for the session, and don't change the
- * defaults for new ones. Clearing a role leaves these settings and the
- * session's tools in place. Report failures as warnings so the role prompt
- * remains usable.
+ * defaults for new ones. Clearing a role leaves these settings in place. Report
+ * failures as warnings so the role prompt remains usable.
+ *
+ * Roles deliberately don't change the active tools. See ADR 0011.
  */
 
 import type { ExtensionAPI, ExtensionContext } from '@earendil-works/pi-coding-agent'
 import type { RoleSettings } from './frontmatter.ts'
 
 /** Keep the stub small while checking method signatures against Pi's API. */
-export type SettingsHost = Pick<ExtensionAPI, 'getAllTools' | 'setActiveTools' | 'setModel' | 'setThinkingLevel'>
+export type SettingsHost = Pick<ExtensionAPI, 'setModel' | 'setThinkingLevel'>
 
 /** Only model lookup needs the session context. */
 export type SettingsLookup = Pick<ExtensionContext, 'modelRegistry'>
@@ -49,10 +48,6 @@ export async function applyRoleSettings (
     }
   }
 
-  if (settings.tools !== undefined) {
-    problems.push(...applyTools(settings.tools, pi))
-  }
-
   return problems
 }
 
@@ -81,53 +76,6 @@ async function applyModel (
   } catch (error) {
     return [`could not switch to ${provider}/${modelId}: ${message(error)}`]
   }
-}
-
-/**
- * Validate names first because `setActiveTools` silently drops unknown and
- * hidden tools.
- */
-function applyTools (requested: string[], pi: SettingsHost): string[] {
-  /* Only an explicit empty list should disable all tools. */
-  if (requested.length === 0) {
-    try {
-      pi.setActiveTools([])
-      return []
-    } catch (error) {
-      return [`could not disable tools: ${message(error)}`]
-    }
-  }
-
-  let known: string[]
-  try {
-    known = pi.getAllTools()
-      .filter((tool) => tool.exposure !== 'hidden')
-      .map((tool) => tool.name)
-  } catch (error) {
-    return [`could not read the tool registry: ${message(error)}`]
-  }
-
-  const valid = requested.filter((name) => known.includes(name))
-  const unknown = requested.filter((name) => !known.includes(name))
-
-  /*
-   * A role may use names from another setup, such as `read` instead of
-   * `mcp_read_file`. Preserve the current tools if no names match.
-   */
-  if (valid.length === 0) {
-    return [`none of these tools exist here (${unknown.join(', ')}), so the tool set is unchanged`]
-  }
-
-  const problems = unknown.length > 0
-    ? [`unknown tools ignored: ${unknown.join(', ')}`]
-    : []
-
-  try {
-    pi.setActiveTools(valid)
-  } catch (error) {
-    problems.push(`could not set tools: ${message(error)}`)
-  }
-  return problems
 }
 
 /** An error's message, for reporting. */

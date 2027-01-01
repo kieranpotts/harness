@@ -34,7 +34,7 @@ Follow each extension's link for usage instructions and limitations.
 
 - [`role-switcher`](./src/extensions/role-switcher/README.md) adds a `/role`
   menu for switching system prompts. Choose from seven roles or write your own
-  in Markdown. Roles can also set the model, thinking level, and active tools.
+  in Markdown. Roles can also set the model and thinking level.
 
 - [`tool-gate`](./src/extensions/tool-gate/README.md) prompts the user before
   making calls to dangerous built-in tools such as `write` and `edit`, or calls
