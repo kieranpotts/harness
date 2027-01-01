@@ -24,14 +24,6 @@ npm install -g @earendil-works/pi-coding-agent
 
 Follow each extension's link for usage instructions and limitations.
 
-- [`command-gate`](./src/extensions/command-gate/README.md) replaces `bash`
-  with a runner that executes one program at a time. It rejects shell control
-  operators and asks before running non-allow-listed programs, or commands that
-  name sensitive files. (The allow-list includes `git` and `make` by default.)
-
-- [`pickling-penguins`](./src/extensions/pickling-penguins/README.md) replaces
-  Pi's "Working..." status with random messages such as "Pickling penguins...".
-
 - [`role-switcher`](./src/extensions/role-switcher/README.md) adds a `/role`
   menu for switching system prompts. Choose from seven roles or write your own
   in Markdown. Roles can also set the model and thinking level.
@@ -39,6 +31,14 @@ Follow each extension's link for usage instructions and limitations.
 - [`tool-gate`](./src/extensions/tool-gate/README.md) prompts the user before
   making calls to dangerous built-in tools such as `write` and `edit`, or calls
   that name sensitive files in path arguments.
+
+- [`command-gate`](./src/extensions/command-gate/README.md) replaces `bash`
+  with a runner that executes one program at a time. It rejects shell control
+  operators and asks before running non-allow-listed programs, or commands that
+  name sensitive files. (The allow-list includes `git` and `make` by default.)
+
+- [`pickling-penguins`](./src/extensions/pickling-penguins/README.md) replaces
+  Pi's "Working..." status with random messages such as "Pickling penguins...".
 
 ## Installing and updating
 
