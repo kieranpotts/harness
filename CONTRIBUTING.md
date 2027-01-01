@@ -16,6 +16,12 @@ For requirements, installation, and usage, see the [README](./README.md).
 - [**💡 Product ideas**](./docs/ideas/) — What to build next, and why, including
   ideas that were rejected.
 
+- [**📋 Requirements specification**](./docs/specs/) — How the extensions and
+  installer behave today, plus proposals to change that behavior.
+
+- [**🗺️ Delivery plans**](./docs/plans/) — How work is split into tasks and
+  which tasks depend on others.
+
 - [**📜 Architecture decision records**](./docs/decisions/) — A history of key
   design decisions and the alternatives considered.
 

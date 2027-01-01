@@ -71,6 +71,10 @@ TypeScript source directly.
 
 - **`docs/ideas/`** — Product requirements documents (PRDs) for new ideas.
 
+- **`docs/specs/`** — Requirements specification and change proposals.
+
+- **`docs/plans/`** — Delivery plans.
+
 - **`docs/decisions/`** — Architecture decision records (ADRs).
 
 ## Documentation
@@ -91,6 +95,12 @@ TypeScript source directly.
   MUST NOT contain code or technical designs, which belong in ADRs. Add each new
   PRD to the index. A PRD MUST be treated as immutable once it is accepted or
   rejected, except to change its status.
+
+- [**Requirements specification**](./docs/specs/README.md) describes how the
+  extensions and installer behave. Update it alongside the implementation.
+
+- [**Delivery plans**](./docs/plans/README.md) break work into tasks and
+  record dependencies. Track task status in the linked issues or pull requests.
 
 - You MUST read the [**style guide**](./docs/style/README.md) before writing or
   reviewing code. It takes precedence over the technical standards listed under
