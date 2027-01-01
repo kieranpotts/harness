@@ -35,9 +35,6 @@ repository:
   # Enable a wiki for this repo?
   has_wiki: false
 
-  # Enable downloads?
-  has_downloads: false
-
   # The default branch.
   default_branch: latest/dev
 
