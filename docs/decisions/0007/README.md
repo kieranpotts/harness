@@ -29,8 +29,9 @@ The settings in the front-matter will be advisory.
 
 ## Consequences
 
-Selecting a role that changes the model also changes the default model for
-all future sessions.
+A role's model and thinking level apply to the current session only. The
+defaults for new sessions stay the same. In an earlier version of Pi, Pi saved
+the model and thinking choices as defaults for future sessions.
 
 The user can override the role's model and thinking level at any time.
 Clearing the role will leave the current model and thinking level in place.
