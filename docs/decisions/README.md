@@ -43,3 +43,8 @@ To revisit a past decision, write a new record. Do not edit an old one.
 - [0001 Extension installation](./0001-extension-installation/README.md)
 - [0002 Run the TypeScript source directly](./0002-run-typescript-source-directly/README.md)
 - [0003 No versioned releases](./0003-no-versioned-releases/README.md)
+- [0004 Limit this repository to at-keyboard use](./0004-at-keyboard-scope/README.md)
+- [0005 Confirm mutating and sensitive tool calls](./0005-confirm-mutating-tool-calls/README.md)
+- [0006 Define roles as Markdown files that replace the system prompt](./0006-roles-as-prompt-files/README.md)
+- [0007 Apply a role's settings once, on selection](./0007-apply-role-settings-once/README.md)
+- [0008 Replace `bash` with a shell-free command runner](./0008-shell-free-bash/README.md)
