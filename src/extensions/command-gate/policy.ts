@@ -157,7 +157,7 @@ export function vetCommand (command: string, policy: CommandPolicy): CommandVerd
   if (sensitive === undefined && !unknownProgram) return { action: 'allow', program, args }
 
   const reasons: string[] = []
-  if (unknownProgram) reasons.push(`program not on allowlist: ${program}`)
+  if (unknownProgram) reasons.push(`program not on allow-list: ${program}`)
   if (sensitive !== undefined) reasons.push(`touches sensitive file: ${sensitive}`)
 
   return {
@@ -182,7 +182,7 @@ export function describeForPrompt (command: string): string {
 /**
  * Build a policy from comma-separated environment values.
  *
- * A blank allowlist removes the default additions. A blank fence retains the
+ * A blank allow-list removes the default additions. A blank fence retains the
  * default so an empty value can't accidentally remove restrictions. Use `none`
  * to clear the fence explicitly.
  */
