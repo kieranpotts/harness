@@ -9,6 +9,9 @@ changes.
 - [**Extensions**](./extensions.md) — How extensions are structured and
   installed.
 
+- [**Environment variables**](./environment-variables.md) — Variables that
+  configure the extensions.
+
 - [**Testing**](./testing.md) — Covers linting, type-checking, and testing —
   locally and in CI.
 
