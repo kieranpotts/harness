@@ -1,7 +1,6 @@
 #
-# The `.shellcheckrc` file tells ShellCheck which of its linting rules to
-# disable throughout this project.
+# ShellCheck exclusions for this project.
 #
 
-# SC1091: Don't follow source links.
+# SC1091: Suppress warnings about sourced files ShellCheck cannot follow.
 disable=SC1091

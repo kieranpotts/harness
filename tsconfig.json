@@ -16,7 +16,7 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
 
-    // Be strict — it's literally the point of a type-checker.
+    // Check extension and test code in strict mode.
     "strict": true,
     "noImplicitOverride": true,
     "noUncheckedIndexedAccess": true,

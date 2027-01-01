@@ -11,7 +11,7 @@
 #
 
 [global]
-# Fix layout only. Leave out rules that need a judgment to resolve.
+# Limit automatic fixes to layout.
 enable = [
   "MD004", # Bullet style.
   "MD009", # Trailing spaces.
@@ -26,7 +26,7 @@ enable = [
   "MD050", # Bold style.
 ]
 
-# Skip third-party files, and GitHub templates. GitHub renders every newline in
+# Skip third-party files and GitHub templates. GitHub renders every newline in
 # an issue or pull request as a line break, so templates can't be hard-wrapped.
 exclude = [
   "**/node_modules/**",

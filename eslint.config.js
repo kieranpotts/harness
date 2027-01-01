@@ -1,14 +1,11 @@
 /*
- * ESLint is pinned to v9 in package.json because neostandard (currently
- * 0.13.0, the latest release) only declares peer support for `eslint@^9.0.0`.
- * Bump ESLint to v10 once neostandard publishes a release that supports it.
+ * Keep ESLint on v9 while neostandard 0.13.0 requires `eslint@^9.0.0`.
+ * Check peer dependencies before upgrading to ESLint 10.
  */
 import neostandard from 'neostandard'
 
 /*
- * Pi extensions are authored in TypeScript under `src/` and run inside Pi's
- * Node process, so enable neostandard's TypeScript rules and expose the Node
- * globals everywhere. `node_modules/` is ignored by ESLint automatically.
+ * Enable TypeScript rules and Node.js globals for extensions and tests.
  */
 export default neostandard({
   ts: true,

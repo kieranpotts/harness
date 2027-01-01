@@ -1,5 +1,5 @@
 #
-# Markdown linting rules, for markdownlint and compatible tools.
+# Markdown rules for markdownlint and compatible tools.
 #
 # Rules that aren't listed here keep their default settings. The configuration
 # follows TS-27: Markdown (https://kieranpotts.com/standards/027).
@@ -34,7 +34,7 @@ MD013:
 # Give each heading unique text.
 MD024: true
 
-# Use a single level 1 heading, as the document title.
+# Use one level-one heading for the document title.
 MD025: true
 
 # Allow adjacent callouts, which are separate blockquotes.
@@ -44,7 +44,7 @@ MD028: false
 # complex items, which take two spaces, from simple ones, which take one.
 MD030: false
 
-# Allow a list directly beneath a bold label, as in `CHANGELOG.md`.
+# Allow a list directly below a bold label.
 MD032: false
 MD036: false
 
