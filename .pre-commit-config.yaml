@@ -6,7 +6,7 @@
 # Install the framework:
 #   pipx install pre-commit
 #
-# Install the git hook scripts:
+# Install the Git hooks:
 #   pre-commit install
 #
 # Run against all files (useful after adding new hooks):
@@ -21,7 +21,7 @@ repos:
     hooks:
       - id: validate-commit-message
 
-  # Block direct commits to the trunks that only move by fast-forward.
+  # Block direct commits to branches reserved for fast-forward updates.
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
