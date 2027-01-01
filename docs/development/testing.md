@@ -40,7 +40,7 @@ scripts.
 Tests use the [Node.js test runner](https://nodejs.org/api/test.html)
 (`node:test` and `node:assert`), which runs the TypeScript files directly. There
 is no test framework to install, and no build step. See
-[ADR 0002](../decisions/0002-run-typescript-source-directly/README.md).
+[ADR 0002](../decisions/0002/README.md).
 
 Test files are in `test/`, mirroring the layout of `src/`, and are named
 `*.test.ts`. They MUST NOT go in `src/`, because the installer copies everything
@@ -64,8 +64,7 @@ npm install --save-dev --save-exact @earendil-works/pi-coding-agent@<version>
 ```
 
 `role-switcher` mirrors some of Pi's internals, so it also needs a manual check
-against each new version. See
-[ADR 0006](../decisions/0006-roles-as-prompt-files/README.md).
+against each new version. See [ADR 0006](../decisions/0006/README.md).
 
 The check is skipped if Pi isn't installed, so it does nothing in CI.
 

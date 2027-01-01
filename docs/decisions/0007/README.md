@@ -11,7 +11,7 @@ ACCEPTED
 
 ## Context
 
-A role — see [ADR 0006](../0006-roles-as-prompt-files/README.md) — changes what
+A role — see [ADR 0006](../0006/README.md) — changes what
 information is injected into a model's context via the system prompt. This
 information may suit a particular model or thinking level, which the user has
 to select separately to the role. Furthermore, certain tools may be more

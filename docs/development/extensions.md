@@ -30,7 +30,7 @@ possible, so it can be tested without faking Pi's `ExtensionAPI`.
 
 An extension MUST NOT import from another extension. Each one is installed on
 its own. See
-[ADR 0001](../decisions/0001-self-contained-extension-directories/README.md).
+[ADR 0001](../decisions/0001/README.md).
 
 ## Adding an extension
 
@@ -69,4 +69,4 @@ Then use the `/reload` prompt in Pi to load the new copy.
 
 The extensions are not versioned. There are no release tags, version numbers, or
 changelog. The latest commit on the default branch is the only supported state.
-See [ADR 0003](../decisions/0003-no-versioned-releases/README.md).
+See [ADR 0003](../decisions/0003/README.md).

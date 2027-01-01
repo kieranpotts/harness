@@ -11,7 +11,7 @@ ACCEPTED
 
 ## Context
 
-The "tool gate" extension — see [ADR 0005] —
+The "tool gate" extension — see [ADR 0005](../0005/README.md) —
 requires user confirmation of potentially dangerous operations, such as file
 writes or access to secrets. But this extension can't interpret a `bash`
 command, so the shell has ways to work around the tool gates. For example,
