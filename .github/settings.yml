@@ -12,10 +12,10 @@
 repository:
 
   # Renaming the repository also changes its URL.
-  name: pi
+  name: harness
 
   # A short description of the repository that will show up in the GitHub UI.
-  description: 'Personal and experimental extensions for the Pi coding agent.'
+  description: 'AI agent harness infrastructure, built around the Pi coding agent framework.'
 
   # A URL with more information about the project.
   homepage: ''
