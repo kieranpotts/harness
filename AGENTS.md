@@ -67,6 +67,8 @@ TypeScript source directly.
 
 - **`docs/development/`** — Developer documentation.
 
+- **`docs/style/`** — Style guide. Conventions that are unique to this project.
+
 - **`docs/ideas/`** — Product requirements documents (PRDs) for new ideas.
 
 - **`docs/decisions/`** — Architecture decision records (ADRs).
@@ -89,6 +91,10 @@ TypeScript source directly.
   MUST NOT contain code or technical designs, which belong in ADRs. Add each new
   PRD to the index. A PRD MUST be treated as immutable once it is accepted or
   rejected, except to change its status.
+
+- You MUST read the [**style guide**](./docs/style/README.md) before writing or
+  reviewing code. It takes precedence over the technical standards listed under
+  [References](#references).
 
 - Read [**testing**](./docs/development/testing.md) for the checks.
 
