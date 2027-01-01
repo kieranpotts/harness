@@ -2,9 +2,8 @@
  * Match sensitive filenames in command tokens. A match triggers a confirmation
  * request in `policy.ts`.
  *
- * Keep the patterns identical to those in `tool-gate` and Genie's
- * `secret-sentry`. Each extension installs independently, so it needs its own
- * copy. Tests compare the two copies in this repository.
+ * Keep the patterns identical to those in `tool-gate`. Each extension
+ * installs independently, so it needs its own copy. Tests compare both copies.
  */
 
 import { basename } from 'node:path'

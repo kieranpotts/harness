@@ -2,8 +2,8 @@
  * Identify sensitive filenames in structured tool inputs. The caller in
  * `index.ts` decides whether to prompt.
  *
- * Keep the patterns identical to those in `command-gate` and Genie's
- * `secret-sentry`. Each extension installs independently.
+ * Keep the patterns identical to those in `command-gate`. Each extension
+ * installs independently, so it needs its own copy. Tests compare both copies.
  */
 
 import { basename } from 'node:path'

@@ -4,9 +4,7 @@
 
 **Personal and experimental extensions for the [Pi coding agent][pi].**
 
-I use these extensions when I'm at the keyboard working with Pi. For unattended
-workflows, see [Genie][genie], which runs Pi in a sandboxed container with a
-model routing proxy and a gated MCP server.
+I use these extensions when I'm at the keyboard working with Pi.
 
 > [!WARNING]
 > I build these extensions for personal use. They may change, break, or
@@ -14,7 +12,13 @@ model routing proxy and a gated MCP server.
 
 ## ☑️ Requirements
 
-Install the [Pi coding agent][pi] locally and check that `pi` is on your `PATH`.
+> [!TIP]
+> I recommend running Pi in a devcontainer for better isolation from the host
+> system. Pi runs with all the permissions of the user who starts it, including
+> access to any files the user can read or change.
+
+Install the [Pi coding agent][pi] where you plan to run it and
+check that `pi` is on your `PATH`.
 
 ```sh
 npm install -g @earendil-works/pi-coding-agent
@@ -91,5 +95,4 @@ Copyright © 2020-present Kieran Potts, [MIT license](./LICENSE.txt)
 
 [ci-badge]: https://github.com/kieranpotts/pi/actions/workflows/check.yaml/badge.svg
 [ci-workflow]: https://github.com/kieranpotts/pi/actions/workflows/check.yaml
-[genie]: https://github.com/kieranpotts/genie
 [pi]: https://pi.dev/
