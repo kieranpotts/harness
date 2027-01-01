@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+
+#
+# Lint the shell scripts in `run/` with ShellCheck. The exclusions are in
+# `.shellcheckrc`.
+#
+# Usage: make lint-shell [ARGS="shellcheck-options"]
+#
+#   Forward extra arguments to ShellCheck, eg.
+#   `make lint-shell ARGS=--severity=warning`.
+#
+
+set -euo pipefail
+
+# Resolve paths from the repository root regardless of the caller's directory.
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/.."
+
+if ! command -v shellcheck >/dev/null 2>&1; then
+  echo "run/lint-shell: install ShellCheck first: https://www.shellcheck.net" >&2
+  exit 1
+fi
+
+# Find the scripts by glob, so new ones are covered without editing this list.
+scripts=()
+for path in run/* run/inc/fn/*.sh run/inc/var/*.sh; do
+  if [[ -f "${path}" ]]; then
+    scripts+=("${path}")
+  fi
+done
+
+exec shellcheck "$@" "${scripts[@]}"

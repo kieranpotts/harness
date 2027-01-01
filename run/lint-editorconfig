@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+
+#
+# Check files against `.editorconfig` with editorconfig-checker. The settings
+# are in `.editorconfig-checker.json`.
+#
+# Usage: make lint-editorconfig [ARGS="ec-options file ..."]
+#
+#   With no file arguments, check every file that Git tracks.
+#
+
+set -euo pipefail
+
+# Resolve paths from the repository root regardless of the caller's directory.
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/.."
+
+# The checker is installed as `ec` or `editorconfig-checker`.
+for name in ec editorconfig-checker; do
+  if command -v "${name}" >/dev/null 2>&1; then
+    exec "${name}" "$@"
+  fi
+done
+
+echo "run/lint-editorconfig: install editorconfig-checker first:" \
+  "https://github.com/editorconfig-checker/editorconfig-checker" >&2
+exit 1

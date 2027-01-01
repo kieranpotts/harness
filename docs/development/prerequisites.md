@@ -49,5 +49,11 @@ commit again.
 
 ## ShellCheck
 
-[ShellCheck](https://www.shellcheck.net) is needed only when you change the
-`run/` scripts. See [testing](./testing.md).
+Install [ShellCheck](https://www.shellcheck.net). `make check` needs it to lint
+the `run/` scripts.
+
+## editorconfig-checker
+
+[editorconfig-checker](https://github.com/editorconfig-checker/editorconfig-checker)
+is needed only for `make lint-editorconfig`. CI pins its version in the
+`lint-editorconfig.yaml` workflow. See [testing](./testing.md).

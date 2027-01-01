@@ -6,8 +6,8 @@ Before committing, run the following checks.
 make check
 ```
 
-`make check` runs ESLint, type-checking, tests, and the Pi version drift check,
-in that order. It stops at the first failure.
+`make check` runs ESLint, ShellCheck, type-checking, tests, and the Pi version
+drift check, in that order. It stops at the first failure.
 
 The [check workflow](../../.github/workflows/check.yaml) runs the same script
 on every push and pull request.
@@ -15,13 +15,17 @@ on every push and pull request.
 To run an individual check, use the corresponding `make` target. Pass tool
 options with `ARGS`, eg. `make typecheck ARGS=--watch`.
 
-| Command          | Tool                |
-| ---------------- | ------------------- |
-| `make lint`      | ESLint              |
-| `make fix`       | ESLint with `--fix` |
-| `make typecheck` | `tsc --noEmit`      |
-| `make test`      | Node's test runner  |
-| `make drift`     | `pi --version`      |
+| Command                  | Tool                 |
+| ------------------------ | -------------------- |
+| `make lint`              | ESLint               |
+| `make fix`               | ESLint with `--fix`  |
+| `make lint-shell`        | ShellCheck           |
+| `make typecheck`         | `tsc --noEmit`       |
+| `make test`              | Node's test runner   |
+| `make drift`             | `pi --version`       |
+| `make lint-editorconfig` | editorconfig-checker |
+
+`make check` doesn't run `make lint-editorconfig`.
 
 ## Linting
 
@@ -73,20 +77,15 @@ The script skips the drift check when Pi isn't installed, such as in CI.
 
 ## Shell scripts
 
-`make check` doesn't cover the shell scripts. After changing a shell script, run
-[ShellCheck](https://www.shellcheck.net) from the repository root.
-
-```sh
-shellcheck run/check run/drift run/fix run/format run/install run/lint \
-  run/test run/typecheck run/version run/inc/fn/*.sh run/inc/var/*.sh
-```
+`make lint-shell` runs [ShellCheck](https://www.shellcheck.net) on the scripts
+in `run/`. The exclusions are in `.shellcheckrc`. `make check` includes it.
 
 ## EditorConfig
 
-The `Lint EditorConfig` workflow checks every file against `.editorconfig`. To
-run the same check locally, install the
-[editorconfig-checker](https://github.com/editorconfig-checker/editorconfig-checker)
-and run `ec`.
+`make lint-editorconfig` checks every tracked file against `.editorconfig`,
+using
+[editorconfig-checker](https://github.com/editorconfig-checker/editorconfig-checker).
+The `Lint EditorConfig` workflow runs the same check in CI.
 
 Indent sizes aren't checked, because the checker rejects the hanging indents
 used in block comments.

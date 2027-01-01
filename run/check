@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 #
-# Run linting, type-checking, tests, and the Pi version check in order.
+# Run ESLint, ShellCheck, type-checking, tests, and the Pi version check in order.
 # Stop at the first failure. Use this script locally and in CI.
 #
 # Usage: make check
@@ -14,6 +14,7 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 "${script_dir}/lint"
+"${script_dir}/lint-shell"
 "${script_dir}/typecheck"
 "${script_dir}/test"
 "${script_dir}/drift"

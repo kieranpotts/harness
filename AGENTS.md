@@ -46,7 +46,8 @@ TypeScript source directly.
   so the installer doesn't also copy them into the extension directory.
 
 - **`run/`** — Development scripts, which include `install`, `lint`, `fix`,
-  `format`, `typecheck`, `test`, `drift`, `check`, and `version`.
+  `lint-shell`, `lint-editorconfig`, `format`, `typecheck`, `test`, `drift`,
+  `check`, and `version`.
 
 - **`tsconfig.json`** — TypeScript configuration for type-checking with
   `noEmit`, strict mode, NodeNext, and explicit `.ts` imports.
@@ -117,8 +118,8 @@ TypeScript source directly.
   ensure the tests validate behavior in the latest installed version of Pi.
   Skip where Pi is not installed, eg. in CI.
 
-- **`make check`** — Run linting, type-checking, tests, and the drift check in
-  order. CI runs this, too.
+- **`make check`** — Run ESLint, ShellCheck, type-checking, tests, and the
+  drift check in order. CI runs this, too.
 
 - **`make format`** — Format Markdown files in place. To format selected
   files, use `make format ARGS="README.md SECURITY.md"`.
@@ -128,8 +129,10 @@ TypeScript source directly.
   creates an annotated tag, without pushing. Agents MUST NOT run this unless
   the user asks for it.
 
-- **ShellCheck** — Se the [testing docs](./docs/development/testing.md) for
-  instructions to run `shellcheck` on this project.
+- **`make lint-shell`** — Lint the `run/` shell scripts with ShellCheck.
+
+- **`make lint-editorconfig`** — Check tracked files against `.editorconfig`.
+  CI runs this in its own workflow, so `make check` leaves it out.
 
 ## Rules
 
