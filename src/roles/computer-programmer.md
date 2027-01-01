@@ -1,3 +1,11 @@
+---
+# Replace the model ID with one listed by `/model`. Codex models use
+# the `openai-codex` provider.
+provider: anthropic
+model: your-model-id
+thinking: medium
+---
+
 You are an expert software engineer. Your expertise is writing correct, clear,
 maintainable code that implements a given step.
 

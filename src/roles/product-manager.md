@@ -1,4 +1,9 @@
 ---
+# Replace the model ID with one listed by `/model`. Codex models use
+# the `openai-codex` provider.
+provider: anthropic
+model: your-model-id
+thinking: medium
 tools: [read, grep, find, ls]
 ---
 
